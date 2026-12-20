@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Espace Caissier (Guichet POS & Scanner QR)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">🎬</div>
+      Ciné<span>Vision</span> <span class="badge badge-amber" style="margin-left:8px;">ESPACE CAISSIER</span>
+    </a>
+    <div class="nav-actions">
+      <span style="font-size:13.5px; color:var(--text-secondary);">🧾 Guichet #2 — Karim M.</span>
+      <a href="login.html" class="btn btn-secondary btn-sm">Déconnexion</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchCashierTab('pos', this)">🧾 Terminal Vente Guichet (POS)</button>
+      <button class="tab-btn" onclick="switchCashierTab('scanner', this)">📷 Contrôle d'Entrée (Scanner QR Code)</button>
+      <button class="tab-btn" onclick="switchCashierTab('occupancy', this)">📊 Remplissage Temps Réel</button>
+    </div>
+
+    <!-- ================= TAB 1 : VENTE GUICHET (POS) ================= -->
+    <section id="cashier-pos" class="grid-booking">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:14px;">
+          <h2 class="section-title" style="font-size:18px;">Vente Rapide sur Place</h2>
+          <span class="badge badge-emerald">Canal : Guichet</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Séance du jour</label>
+            <select id="posShowtime" class="select">
+              <option value="90">18:00 — Dune : Part II (Salle 1 IMAX) — 90 DH</option>
+              <option value="70">19:30 — Oppenheimer (Salle 2 Dolby) — 70 DH</option>
+              <option value="80">18:45 — Spider-Man 3D (Salle 3 3D) — 80 DH</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Tarif par défaut</label>
+            <select id="posTariff" class="select">
+              <option value="1">Normal (100%)</option>
+              <option value="0.8">Étudiant (-20%)</option>
+              <option value="0.65">Enfant (-35%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cinema-screen" style="margin-bottom:26px;"></div>
+        <div class="seat-grid-wrapper" id="posSeatGrid"></div>
+      </div>
+
+      <aside class="card">
+        <h3 style="margin-bottom:14px;">Encaissement Guichet</h3>
+        <div id="posSelectionInfo" style="margin-bottom:16px; font-size:14px; color:var(--text-secondary);">
+          Cliquez sur les sièges demandés par le spectateur.
+        </div>
+
+        <div class="form-group">
+          <label>Mode d'encaissement</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="payCashBtn" onclick="selectPayMode('Especes')">💵 Espèces</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="payTpeBtn" onclick="selectPayMode('TPE')">💳 Carte TPE</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; font-size:22px; font-weight:800; margin:16px 0;">
+          <span>Total</span>
+          <span style="color:var(--gold);" id="posTotal">0 DH</span>
+        </div>
+
+        <button class="btn btn-emerald" id="posConfirmBtn" style="width:100%;" disabled>
+          🖨️ Encaisser & Imprimer Billet(s)
+        </button>
+
+        <div id="posSuccessAlert" class="alert alert-emerald" style="display:none; margin-top:14px;"></div>
+      </aside>
+    </section>
+
+    <!-- ================= TAB 2 : SCANNER QR CODE ================= -->
+    <section id="cashier-scanner" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="section-title" style="font-size:18px; margin-bottom:16px;">Scanner le QR Code du Spectateur</h2>
+
+          <!-- Zone Caméra simulée -->
+          <div style="height:240px; border-radius:14px; background:#05070c; border:2px dashed var(--crimson); display:grid; place-items:center; position:relative; margin-bottom:18px;">
+            <div style="width:140px; height:140px; border:3px solid var(--emerald); border-radius:12px; display:grid; place-items:center; background:rgba(16,185,129,0.08);">
+              <span style="font-size:40px;">📷</span>
+            </div>
+            <span style="position:absolute; bottom:12px; font-size:12px; color:var(--text-secondary);">Caméra / Douchette active (html5-qrcode)</span>
+          </div>
+
+          <!-- Saisie manuelle -->
+          <div style="display:flex; gap:8px; margin-bottom:16px;">
+            <input type="text" id="qrManualInput" class="input" style="flex:1;" placeholder="Saisir code billet (ex: CINE-2026-S1-E7)" />
+            <button class="btn btn-primary btn-sm" onclick="verifyQr(document.getElementById('qrManualInput').value)">Vérifier</button>
+          </div>
+
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Simuler un scan (Scénarios Diagramme de Séquence DS-04) :</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-emerald btn-sm" onclick="verifyQr('CINE-2026-S1-E7')">✓ Billet Valide</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="verifyQr('USED-2026-S1-C4')">⚠ Déjà Scanné</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="verifyQr('INVALID-999')">✕ Billet Annulé / Invalide</button>
+          </div>
+        </div>
+
+        <!-- Résultat du contrôle -->
+        <div class="card" id="scanResultBox" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; min-height:360px;">
+          <div style="font-size:52px; margin-bottom:10px;">🎟️</div>
+          <h3>En attente d'un scan QR Code...</h3>
+          <p style="color:var(--text-secondary); font-size:13.5px; margin-top:8px;">
+            POST /api/billets/valider — Vérification instantanée de la validité, de la séance et de l'unicité d'utilisation (RG-11).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 : REMPLISSAGE TEMPS RÉEL ================= -->
+    <section id="cashier-occupancy" class="card" style="display:none;">
+      <h2 class="section-title" style="font-size:18px; margin-bottom:18px;">État de Remplissage des Séances du Jour</h2>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div style="background:var(--bg-elevated); padding:16px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <strong>18:00 — Dune : Deuxième Partie (Salle 1 IMAX)</strong>
+            <span class="badge badge-amber">82 / 96 places (85%)</span>
+          </div>
+          <div style="height:10px; background:#090b10; border-radius:99px; overflow:hidden;">
+            <div style="width:85%; height:100%; background:linear-gradient(90deg, var(--amber), var(--crimson));"></div>
+          </div>
+        </div>
+        <div style="background:var(--bg-elevated); padding:16px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <strong>18:45 — Spider-Man : Beyond 3D (Salle 3)</strong>
+            <span class="badge badge-emerald">54 / 90 places (60%)</span>
+          </div>
+          <div style="height:10px; background:#090b10; border-radius:99px; overflow:hidden;">
+            <div style="width:60%; height:100%; background:var(--emerald);"></div>
+          </div>
+        </div>
+        <div style="background:var(--bg-elevated); padding:16px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <strong>19:30 — Oppenheimer VF (Salle 2 Dolby)</strong>
+            <span class="badge badge-crimson">78 / 80 places (98% — Presque complet)</span>
+          </div>
+          <div style="height:10px; background:#090b10; border-radius:99px; overflow:hidden;">
+            <div style="width:98%; height:100%; background:var(--crimson);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    function switchCashierTab(name, btn) {
+      ['pos', 'scanner', 'occupancy'].forEach(t => {
+        document.getElementById('cashier-' + t).style.display = t === name ? (t === 'pos' ? 'grid' : 'block') : 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Mini plan POS
+    const posOccupied = new Set(['B4','B5','C3','C4','C5','D4','D5','D6']);
+    let posSelected = [];
+    let posPayMode = 'Especes';
+
+    function selectPayMode(mode) {
+      posPayMode = mode;
+      document.getElementById('payCashBtn').className = mode === 'Especes' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+      document.getElementById('payTpeBtn').className = mode === 'TPE' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    }
+
+    function renderPosGrid() {
+      const rows = ['A', 'B', 'C', 'D', 'E'];
+      const grid = document.getElementById('posSeatGrid');
+      grid.innerHTML = rows.map(r => {
+        let html = `<div class="seat-row"><span class="row-label">${r}</span>`;
+        for (let n = 1; n <= 8; n++) {
+          if (n === 5) html += `<div class="seat-aisle"></div>`;
+          const code = `${r}${n}`;
+          const occ = posOccupied.has(code);
+          const sel = posSelected.includes(code);
+          html += `<button type="button" class="seat ${occ ? 'occupied' : ''} ${sel ? 'selected' : ''}" data-code="${code}" ${occ ? 'disabled' : ''}>${n}</button>`;
+        }
+        return html + `<span class="row-label">${r}</span></div>`;
+      }).join('');
+
+      grid.querySelectorAll('.seat:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.code;
+          posSelected = posSelected.includes(c) ? posSelected.filter(x => x !== c) : [...posSelected, c];
+          renderPosGrid();
+          updatePosSummary();
+        });
+      });
+    }
+
+    function updatePosSummary() {
+      const base = Number(document.getElementById('posShowtime').value);
+      const mult = Number(document.getElementById('posTariff').value);
+      const total = Math.round(base * mult) * posSelected.length;
+      document.getElementById('posTotal').textContent = `${total} DH`;
+      document.getElementById('posConfirmBtn').disabled = posSelected.length === 0;
+      document.getElementById('posSelectionInfo').innerHTML = posSelected.length
+        ? `<strong>${posSelected.length} siège(s) sélectionné(s) :</strong> <span style="color:var(--gold);">${posSelected.join(', ')}</span>`
+        : 'Cliquez sur les sièges demandés par le spectateur.';
+    }
+
+    document.getElementById('posShowtime').addEventListener('change', updatePosSummary);
+    document.getElementById('posTariff').addEventListener('change', updatePosSummary);
+
+    document.getElementById('posConfirmBtn').addEventListener('click', () => {
+      posSelected.forEach(c => posOccupied.add(c));
+      const sold = [...posSelected];
+      posSelected = [];
+      const box = document.getElementById('posSuccessAlert');
+      box.style.display = 'flex';
+      box.innerHTML = `✓ Vente validée (${posPayMode}) — Billet(s) imprimé(s) pour : <strong>${sold.join(', ')}</strong>`;
+      renderPosGrid();
+      updatePosSummary();
+    });
+
+    // Scanner QR Code
+    function verifyQr(code) {
+      const box = document.getElementById('scanResultBox');
+      if (!code || code.startsWith('INVALID')) {
+        box.style.borderColor = '#ef4444';
+        box.style.background = 'rgba(239, 68, 68, 0.1)';
+        box.innerHTML = `
+          <div style="font-size:60px;">❌</div>
+          <h2 style="color:#fca5a5; margin:8px 0;">ACCÈS REFUSÉ — BILLET INVALIDE</h2>
+          <p style="color:var(--text-secondary);">Le code <strong>${code || '(vide)'}</strong> est inexistant ou la réservation a été annulée.</p>
+          <span class="badge badge-crimson" style="margin-top:12px;">HTTP 404 / 400</span>
+        `;
+      } else if (code.startsWith('USED')) {
+        box.style.borderColor = '#f59e0b';
+        box.style.background = 'rgba(245, 158, 11, 0.1)';
+        box.innerHTML = `
+          <div style="font-size:60px;">⚠️</div>
+          <h2 style="color:#fcd34d; margin:8px 0;">BILLET DÉJÀ UTILISÉ</h2>
+          <p style="color:var(--text-secondary);">Code <strong>${code}</strong> déjà validé aujourd'hui à <strong>17:42:18</strong> (Règle RG-11).</p>
+          <span class="badge badge-amber" style="margin-top:12px;">HTTP 409 Conflict</span>
+        `;
+      } else {
+        box.style.borderColor = '#10b981';
+        box.style.background = 'rgba(16, 185, 129, 0.12)';
+        box.innerHTML = `
+          <div style="font-size:60px;">✅</div>
+          <h2 style="color:#6ee7b7; margin:8px 0;">ACCÈS VALIDÉ — BIENVENUE !</h2>
+          <p style="font-size:16px; margin-bottom:8px;"><strong>Dune : Deuxième Partie (IMAX VOSTFR)</strong></p>
+          <p style="color:var(--gold); font-size:18px; font-weight:800;">Salle 1 — Siège E7 (VIP)</p>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-top:8px;">Billet marqué <code>EstUtilise = true</code> • Titulaire : Yacoub Benali</p>
+        `;
+      }
+    }
+
+    renderPosGrid();
+    updatePosSummary();
+  </script>
+</body>
+</html>

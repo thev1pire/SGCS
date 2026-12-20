@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Fiche Film & Séances</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">🎬</div>
+      Ciné<span>Vision</span>
+    </a>
+    <nav class="nav-menu">
+      <a href="index.html">À l'affiche</a>
+      <a href="film-detail.html" class="active">Fiche Film</a>
+      <a href="mes-billets.html">Mes Billets</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Mon Compte</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="index.html" style="color:var(--text-secondary); font-size:13.5px; display:inline-block; margin-bottom:18px;">
+      ← Retour au catalogue des films
+    </a>
+
+    <!-- En-tête Fiche Film -->
+    <section class="card" style="display:grid; grid-template-columns: 270px 1fr; gap:30px; margin-bottom:28px;">
+      <div class="poster poster-dune" style="height:380px; border-radius:12px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span class="badge badge-gold">★ 4.9 (128 avis)</span>
+          <span class="badge badge-crimson">+12</span>
+        </div>
+        <div>
+          <span class="badge badge-muted">IMAX • DOLBY ATMOS</span>
+          <div style="font-size:26px; font-weight:900; margin-top:6px;">DUNE : PART II</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+        <div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <span class="badge badge-crimson">Science-Fiction</span>
+            <span class="badge badge-blue">Aventure</span>
+            <span class="badge badge-muted">⏱ 2h 46min (166 min)</span>
+            <span class="badge badge-muted">📅 Sortie : 2026</span>
+          </div>
+          <h1 style="font-size:34px; margin-bottom:12px;">Dune : Deuxième Partie</h1>
+          <p style="color:var(--text-secondary); font-size:15px; margin-bottom:18px;">
+            Dans ce deuxième volet épique, Paul Atréides s'allie à Chani et aux Fremen tout en menant une guerre
+            de revanche contre les conspirateurs ayant anéanti sa famille. Confronté à un choix déchirant entre
+            l'amour de sa vie et le destin de l'univers connu, il lutte pour empêcher un futur terrible que lui seul peut prévoir.
+          </p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px; font-size:13.5px; background:var(--bg-elevated); padding:14px; border-radius:10px; border:1px solid var(--border);">
+            <div><span style="color:var(--text-muted);">Réalisateur :</span><br><strong>Denis Villeneuve</strong></div>
+            <div><span style="color:var(--text-muted);">Acteurs principaux :</span><br><strong>T. Chalamet, Zendaya, R. Ferguson</strong></div>
+            <div><span style="color:var(--text-muted);">Langues disponibles :</span><br><strong>VF, VOSTFR</strong></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#seances" class="btn btn-primary">🎟️ Choisir une séance</a>
+          <button class="btn btn-secondary" id="openTrailerBtn">▶ Voir la bande-annonce</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloc Bande-Annonce (toggle) -->
+    <section id="trailerBox" class="card" style="display:none; margin-bottom:28px; text-align:center; background:#05070c;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>▶ Bande-Annonce Officielle — Dune : Deuxième Partie (HD)</strong>
+        <button class="btn btn-secondary btn-sm" id="closeTrailerBtn">✕ Fermer</button>
+      </div>
+      <div style="height:260px; border-radius:12px; background:radial-gradient(circle, #78350f, #090b10); display:grid; place-items:center; border:1px solid var(--border);">
+        <div>
+          <div style="font-size:48px; margin-bottom:8px;">▶️</div>
+          <div style="color:var(--gold); font-weight:700;">Lecteur YouTube intégré (iframe)</div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">Aperçu maquette — BandeAnnonceUrl issu de l'API .NET</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sélection de Séances -->
+    <section id="seances" class="card" style="margin-bottom:28px;">
+      <div class="section-header">
+        <h2 class="section-title">Séances disponibles</h2>
+        <span class="badge badge-emerald">Places mises à jour en temps réel</span>
+      </div>
+
+      <div class="tabs" id="dayTabs">
+        <button class="tab-btn active" data-day="today">Aujourd'hui (Mar 08 Déc)</button>
+        <button class="tab-btn" data-day="tomorrow">Demain (Mer 09 Déc)</button>
+        <button class="tab-btn" data-day="thursday">Jeu 10 Déc</button>
+      </div>
+
+      <div id="showtimeList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:14px;"></div>
+    </section>
+
+    <!-- Avis des spectateurs -->
+    <section class="card">
+      <div class="section-header">
+        <h2 class="section-title">Avis des spectateurs</h2>
+        <span class="badge badge-gold">Note moyenne : 4.9 / 5</span>
+      </div>
+
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="background:var(--bg-elevated); padding:14px; border-radius:10px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <strong>Salma B.</strong>
+              <span style="color:var(--gold);">★★★★★ 5/5</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-secondary);">Une claque visuelle en salle IMAX ! La réservation des sièges VIP en ligne était super rapide.</p>
+          </div>
+          <div style="background:var(--bg-elevated); padding:14px; border-radius:10px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <strong>Youssef K.</strong>
+              <span style="color:var(--gold);">★★★★☆ 4/5</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-secondary);">Son incroyable en Dolby Atmos. Billet QR scanné en 2 secondes à l'entrée.</p>
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); document.getElementById('avisMsg').style.display='flex';" style="background:var(--bg-elevated); padding:16px; border-radius:10px; border:1px solid var(--border);">
+          <strong style="display:block; margin-bottom:10px;">Laisser un avis (Client authentifié)</strong>
+          <div class="form-group">
+            <label>Note</label>
+            <select class="select">
+              <option>★★★★★ — 5/5 (Chef-d'œuvre)</option>
+              <option>★★★★☆ — 4/5 (Très bon)</option>
+              <option>★★★☆☆ — 3/5 (Bon)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Votre commentaire</label>
+            <textarea class="input" rows="3" placeholder="Partagez votre expérience en salle..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Publier mon avis</button>
+          <div id="avisMsg" class="alert alert-emerald" style="display:none; margin-top:10px;">
+            ✓ Merci ! Votre avis a été enregistré (POST /api/films/1/avis).
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    const showtimesByDay = {
+      today: [
+        { time: "14:30", end: "17:16", room: "Salle 1 — IMAX", format: "IMAX", lang: "VOSTFR", price: "90 DH", seats: "42 / 96 libres", status: "badge-emerald" },
+        { time: "18:00", end: "20:46", room: "Salle 1 — IMAX", format: "IMAX", lang: "VF", price: "90 DH", seats: "14 / 96 libres", status: "badge-amber" },
+        { time: "21:15", end: "00:01", room: "Salle 2 — Dolby", format: "2D", lang: "VOSTFR", price: "70 DH", seats: "61 / 80 libres", status: "badge-emerald" }
+      ],
+      tomorrow: [
+        { time: "15:00", end: "17:46", room: "Salle 1 — IMAX", format: "IMAX", lang: "VF", price: "90 DH", seats: "78 / 96 libres", status: "badge-emerald" },
+        { time: "20:00", end: "22:46", room: "Salle 1 — IMAX", format: "IMAX", lang: "VOSTFR", price: "90 DH", seats: "55 / 96 libres", status: "badge-emerald" }
+      ],
+      thursday: [
+        { time: "16:30", end: "19:16", room: "Salle 3 — 3D", format: "3D", lang: "VF", price: "80 DH", seats: "84 / 90 libres", status: "badge-emerald" },
+        { time: "21:00", end: "23:46", room: "Salle 1 — IMAX", format: "IMAX", lang: "VOSTFR", price: "90 DH", seats: "70 / 96 libres", status: "badge-emerald" }
+      ]
+    };
+
+    function renderShowtimes(day) {
+      document.getElementById('showtimeList').innerHTML = showtimesByDay[day].map(s => `
+        <a href="reservation.html" class="card" style="padding:16px; background:var(--bg-elevated); display:flex; flex-direction:column; gap:10px; transition:border-color 0.15s;" onmouseover="this.style.borderColor='#e50914'" onmouseout="this.style.borderColor='#263047'">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:24px; font-weight:800;">${s.time}</span>
+            <span class="badge badge-crimson">${s.format} • ${s.lang}</span>
+          </div>
+          <div style="font-size:13px; color:var(--text-secondary);">${s.room} • Fin ${s.end}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+            <span class="badge ${s.status}">${s.seats}</span>
+            <strong style="color:var(--gold);">${s.price}</strong>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    document.querySelectorAll('#dayTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dayTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderShowtimes(btn.dataset.day);
+      });
+    });
+
+    document.getElementById('openTrailerBtn').addEventListener('click', () => {
+      document.getElementById('trailerBox').style.display = 'block';
+    });
+    document.getElementById('closeTrailerBtn').addEventListener('click', () => {
+      document.getElementById('trailerBox').style.display = 'none';
+    });
+
+    renderShowtimes('today');
+  </script>
+</body>
+</html>

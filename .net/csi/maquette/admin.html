@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Back-Office Administrateur</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="index.html" class="brand" style="padding:4px 10px 18px; border-bottom:1px solid var(--border-light); margin-bottom:10px;">
+        <div class="brand-logo">🎬</div>
+        Ciné<span>Vision</span>
+      </a>
+      <div style="font-size:11px; color:var(--text-muted); padding:0 12px 6px; text-transform:uppercase; letter-spacing:1px;">Administration</div>
+      <button class="sidebar-btn active" onclick="switchAdmin('dashboard', this)">📊 Tableau de Bord</button>
+      <button class="sidebar-btn" onclick="switchAdmin('films', this)">🎞️ Gestion des Films</button>
+      <button class="sidebar-btn" onclick="switchAdmin('salles', this)">🏛️ Salles & Plan de Sièges</button>
+      <button class="sidebar-btn" onclick="switchAdmin('seances', this)">📅 Planning Séances</button>
+      <button class="sidebar-btn" onclick="switchAdmin('users', this)">👥 Utilisateurs & Promos</button>
+
+      <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--border-light);">
+        <div style="font-size:12.5px; padding:0 10px 10px; color:var(--text-secondary);">
+          Connecté : <strong>Admin Principal</strong><br>
+          <span class="badge badge-crimson" style="margin-top:4px;">Role: Admin (JWT)</span>
+        </div>
+        <a href="login.html" class="btn btn-secondary btn-sm" style="width:100%;">Déconnexion</a>
+      </div>
+    </aside>
+
+    <!-- Contenu Principal -->
+    <main style="padding:28px 30px; overflow-y:auto;">
+
+      <!-- ================= 1. DASHBOARD KPIs ================= -->
+      <section id="adm-dashboard">
+        <div class="section-header">
+          <h1 class="section-title">Tableau de Bord Analytique</h1>
+          <span class="badge badge-emerald">Données temps réel — Décembre 2026</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Chiffre d'affaires (Mois)</div>
+            <div class="kpi-value" style="color:var(--gold);">184 650 DH</div>
+            <div class="kpi-delta">▲ +14.2% vs mois dernier</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Billets vendus</div>
+            <div class="kpi-value">2 318</div>
+            <div class="kpi-delta">72% En ligne • 28% Guichet</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Taux de remplissage moyen</div>
+            <div class="kpi-value" style="color:var(--emerald);">78.4%</div>
+            <div class="kpi-delta">Pic : 94% sur Salle 1 IMAX</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Séances programmées (Semaine)</div>
+            <div class="kpi-value">64</div>
+            <div class="kpi-delta" style="color:#93c5fd;">4 salles actives • 0 conflit</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <!-- Graphique SVG Recettes 7 jours -->
+          <div class="card">
+            <h3 style="margin-bottom:14px;">Évolution des recettes (7 derniers jours)</h3>
+            <svg viewBox="0 0 420 180" style="width:100%; height:auto;">
+              <defs>
+                <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e50914" />
+                  <stop offset="100%" stop-color="#7f1d1d" />
+                </linearGradient>
+              </defs>
+              <line x1="30" y1="145" x2="405" y2="145" stroke="#263047" stroke-width="1"/>
+              <!-- Barres -->
+              <rect x="45"  y="85" width="32" height="60" rx="5" fill="url(#barGrad)"/><text x="61"  y="162" fill="#94a3b8" font-size="11" text-anchor="middle">Lun</text><text x="61"  y="78" fill="#f8fafc" font-size="10" text-anchor="middle">14k</text>
+              <rect x="97"  y="72" width="32" height="73" rx="5" fill="url(#barGrad)"/><text x="113" y="162" fill="#94a3b8" font-size="11" text-anchor="middle">Mar</text><text x="113" y="65" fill="#f8fafc" font-size="10" text-anchor="middle">18k</text>
+              <rect x="149" y="55" width="32" height="90" rx="5" fill="url(#barGrad)"/><text x="165" y="162" fill="#94a3b8" font-size="11" text-anchor="middle">Mer</text><text x="165" y="48" fill="#f8fafc" font-size="10" text-anchor="middle">23k</text>
+              <rect x="201" y="68" width="32" height="77" rx="5" fill="url(#barGrad)"/><text x="217" y="162" fill="#94a3b8" font-size="11" text-anchor="middle">Jeu</text><text x="217" y="61" fill="#f8fafc" font-size="10" text-anchor="middle">19k</text>
+              <rect x="253" y="34" width="32" height="111" rx="5" fill="url(#barGrad)"/><text x="269" y="162" fill="#94a3b8" font-size="11" text-anchor="middle">Ven</text><text x="269" y="27" fill="#f5c518" font-size="10" text-anchor="middle">31k</text>
+              <rect x="305" y="18" width="32" height="127" rx="5" fill="#f5c518"/><text x="321" y="162" fill="#f5c518" font-size="11" text-anchor="middle" font-weight="bold">Sam</text><text x="321" y="12" fill="#f5c518" font-size="10" text-anchor="middle" font-weight="bold">42k</text>
+              <rect x="357" y="28" width="32" height="117" rx="5" fill="url(#barGrad)"/><text x="373" y="162" fill="#94a3b8" font-size="11" text-anchor="middle">Dim</text><text x="373" y="21" fill="#f8fafc" font-size="10" text-anchor="middle">37k</text>
+            </svg>
+          </div>
+
+          <!-- Top Films -->
+          <div class="card">
+            <h3 style="margin-bottom:14px;">Top Films les plus rentables</h3>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">
+                  <strong>1. Dune : Deuxième Partie</strong><span style="color:var(--gold);">78 400 DH (870 billets)</span>
+                </div>
+                <div style="height:8px; background:#090b10; border-radius:99px;"><div style="width:92%; height:100%; background:var(--crimson); border-radius:99px;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">
+                  <strong>2. Interstellar (IMAX)</strong><span style="color:var(--gold);">44 100 DH (490 billets)</span>
+                </div>
+                <div style="height:8px; background:#090b10; border-radius:99px;"><div style="width:68%; height:100%; background:var(--gold); border-radius:99px;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">
+                  <strong>3. Oppenheimer</strong><span style="color:var(--gold);">36 850 DH (510 billets)</span>
+                </div>
+                <div style="height:8px; background:#090b10; border-radius:99px;"><div style="width:55%; height:100%; background:var(--blue); border-radius:99px;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">
+                  <strong>4. Spider-Man : Beyond 3D</strong><span style="color:var(--gold);">25 300 DH (448 billets)</span>
+                </div>
+                <div style="height:8px; background:#090b10; border-radius:99px;"><div style="width:42%; height:100%; background:var(--emerald); border-radius:99px;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:14px;">Dernières Réservations</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Réf</th><th>Client</th><th>Film & Séance</th><th>Canal</th><th>Montant</th><th>Statut</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>RES-2026-004821</td><td>Yacoub Benali</td><td>Dune : Part II (18:00)</td><td><span class="badge badge-blue">En ligne</span></td><td>216 DH</td><td><span class="badge badge-emerald">Confirmée</span></td></tr>
+                <tr><td>RES-2026-004820</td><td>Client Guichet</td><td>Oppenheimer (19:30)</td><td><span class="badge badge-amber">Guichet</span></td><td>140 DH</td><td><span class="badge badge-emerald">Confirmée</span></td></tr>
+                <tr><td>RES-2026-004819</td><td>Salma Idrissi</td><td>Interstellar (20:30)</td><td><span class="badge badge-blue">En ligne</span></td><td>90 DH</td><td><span class="badge badge-amber">EnAttente (Verrou)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. GESTION FILMS (CRUD) ================= -->
+      <section id="adm-films" style="display:none;">
+        <div class="section-header">
+          <h1 class="section-title">Gestion du Catalogue des Films (CRUD)</h1>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('addFilmForm').style.display='block'">+ Ajouter un film</button>
+        </div>
+
+        <form id="addFilmForm" class="card" style="display:none; margin-bottom:20px; border-color:var(--crimson);" onsubmit="event.preventDefault(); alert('Film ajouté via POST /api/films (Upload affiche Cloudinary)'); this.style.display='none';">
+          <h3 style="margin-bottom:14px;">Nouveau Film</h3>
+          <div class="grid-2">
+            <div class="form-group"><label>Titre</label><input class="input" placeholder="Ex: Gladiator II" required /></div>
+            <div class="form-group"><label>Réalisateur</label><input class="input" placeholder="Ex: Ridley Scott" required /></div>
+            <div class="form-group"><label>Durée (minutes)</label><input type="number" class="input" value="148" required /></div>
+            <div class="form-group"><label>Statut</label><select class="select"><option>Affiche</option><option>Prochainement</option></select></div>
+          </div>
+          <div class="form-group"><label>Affiche (Upload Cloudinary) & URL Bande-annonce YouTube</label><input class="input" placeholder="https://youtube.com/watch?v=..." /></div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('addFilmForm').style.display='none'">Annuler</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Film</th><th>Genres</th><th>Durée</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Dune : Deuxième Partie</strong><br><span style="font-size:12px; color:var(--text-muted);">Denis Villeneuve</span></td>
+                  <td>Sci-Fi, Aventure</td><td>166 min</td><td><span class="badge badge-emerald">À l'affiche</span></td>
+                  <td><button class="btn btn-secondary btn-sm">✏️ Modifier</button> <button class="btn btn-danger-outline btn-sm">📦 Archiver</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Interstellar (IMAX)</strong><br><span style="font-size:12px; color:var(--text-muted);">Christopher Nolan</span></td>
+                  <td>Sci-Fi, Drame</td><td>169 min</td><td><span class="badge badge-emerald">À l'affiche</span></td>
+                  <td><button class="btn btn-secondary btn-sm">✏️ Modifier</button> <button class="btn btn-danger-outline btn-sm">📦 Archiver</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Avatar : Fire and Ash</strong><br><span style="font-size:12px; color:var(--text-muted);">James Cameron</span></td>
+                  <td>Sci-Fi, Action</td><td>185 min</td><td><span class="badge badge-blue">Prochainement</span></td>
+                  <td><button class="btn btn-secondary btn-sm">✏️ Modifier</button> <button class="btn btn-danger-outline btn-sm">📦 Archiver</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. SALLES & ÉDITEUR DE SIÈGES ================= -->
+      <section id="adm-salles" style="display:none;">
+        <div class="section-header">
+          <h1 class="section-title">Gestion des Salles & Configuration de la Grille</h1>
+          <span class="badge badge-gold">Cliquez sur un siège pour changer son type</span>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+            <div>
+              <h3>Salle 1 — IMAX Laser 4K</h3>
+              <p style="font-size:13px; color:var(--text-secondary);">6 rangées × 10 sièges (60 places configurées) • Équipement : IMAX + Dolby Atmos</p>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-secondary);">Cycle au clic : <strong>Standard → VIP → PMR → Hors Service</strong></div>
+          </div>
+
+          <div class="cinema-screen"></div>
+          <div class="seat-grid-wrapper" id="adminSeatEditor"></div>
+
+          <div style="text-align:right; margin-top:12px;">
+            <button class="btn btn-primary btn-sm" onclick="alert('Plan de sièges sauvegardé (PATCH /api/salles/1/sieges)')">💾 Enregistrer la configuration de la salle</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PLANNING SÉANCES (ANTI-CONFLIT) ================= -->
+      <section id="adm-seances" style="display:none;">
+        <div class="section-header">
+          <h1 class="section-title">Planification des Séances (Contrôle Anti-Chevauchement RG-05)</h1>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h3 style="margin-bottom:14px;">Planifier une nouvelle séance</h3>
+            <form id="scheduleForm">
+              <div class="form-group">
+                <label>Film</label>
+                <select class="select" id="schedFilm">
+                  <option value="166">Dune : Deuxième Partie (166 min)</option>
+                  <option value="169">Interstellar (169 min)</option>
+                  <option value="180">Oppenheimer (180 min)</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Salle</label>
+                  <select class="select" id="schedRoom">
+                    <option value="Salle 1">Salle 1 — IMAX</option>
+                    <option value="Salle 2">Salle 2 — Dolby</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Heure de début (Aujourd'hui)</label>
+                  <input type="time" class="input" id="schedTime" value="19:00" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Format / Langue</label><select class="select"><option>IMAX • VOSTFR</option><option>2D • VF</option><option>3D • VF</option></select></div>
+                <div class="form-group"><label>Prix de base (DH)</label><input type="number" class="input" value="90" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">📅 Vérifier & Planifier la séance</button>
+            </form>
+            <div id="schedResult" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:14px;">Séances déjà programmées (Salle 1 — IMAX)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Horaire (+20 min nettoyage)</th><th>Film</th><th>Statut</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>14:30 – 17:36</strong></td><td>Dune : Part II (VOSTFR)</td><td><span class="badge badge-emerald">Programmée</span></td></tr>
+                  <tr><td><strong>18:00 – 21:06</strong></td><td>Dune : Part II (VF)</td><td><span class="badge badge-emerald">Programmée</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-top:12px;">
+              💡 Astuce démo : essayez de planifier <strong>Salle 1 à 19:00</strong> pour déclencher l'alerte de chevauchement RG-05, puis essayez <strong>21:15</strong> ou <strong>Salle 2</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UTILISATEURS & PROMOS ================= -->
+      <section id="adm-users" style="display:none;">
+        <div class="section-header">
+          <h1 class="section-title">Gestion des Utilisateurs & Codes Promo</h1>
+          <button class="btn btn-primary btn-sm" onclick="alert('Modale création compte Caissier (POST /api/admin/caissiers)')">+ Créer un Caissier</button>
+        </div>
+
+        <div class="card" style="margin-bottom:22px;">
+          <h3 style="margin-bottom:12px;">Comptes Utilisateurs (RBAC)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Admin Principal</td><td>admin@cinevision.ma</td><td><span class="badge badge-crimson">Admin</span></td><td><span class="badge badge-emerald">Actif</span></td><td>—</td></tr>
+                <tr><td>Karim Mansouri</td><td>karim.guichet@cinevision.ma</td><td><span class="badge badge-amber">Caissier</span></td><td><span class="badge badge-emerald">Actif</span></td><td><button class="btn btn-danger-outline btn-sm">Désactiver</button></td></tr>
+                <tr><td>Yacoub Benali</td><td>yacoub.benali@cinevision.ma</td><td><span class="badge badge-blue">Client</span></td><td><span class="badge badge-emerald">Actif</span></td><td><button class="btn btn-danger-outline btn-sm">Bloquer</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Codes Promotionnels Actifs</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Réduction</th><th>Validité</th><th>Statut</th></tr></thead>
+              <tbody>
+                <tr><td><strong style="color:var(--gold);">CINE20</strong></td><td>-20%</td><td>01/12/2026 → 31/12/2026</td><td><span class="badge badge-emerald">Actif</span></td></tr>
+                <tr><td><strong style="color:var(--gold);">ETUDIANT15</strong></td><td>-15%</td><td>01/09/2026 → 30/06/2027</td><td><span class="badge badge-emerald">Actif</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    function switchAdmin(section, btn) {
+      ['dashboard', 'films', 'salles', 'seances', 'users'].forEach(s => {
+        document.getElementById('adm-' + s).style.display = s === section ? 'block' : 'none';
+      });
+      document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Éditeur de grille de sièges interactif
+    const seatStates = {};
+    const statesCycle = ['standard', 'vip', 'pmr', 'broken'];
+    function renderAdminSeats() {
+      const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const container = document.getElementById('adminSeatEditor');
+      container.innerHTML = rows.map(r => {
+        let html = `<div class="seat-row"><span class="row-label">${r}</span>`;
+        for (let n = 1; n <= 10; n++) {
+          if (n === 6) html += `<div class="seat-aisle"></div>`;
+          const code = `${r}${n}`;
+          if (!seatStates[code]) {
+            seatStates[code] = (r === 'A' && n <= 2) ? 'pmr' : (r === 'E' || r === 'F') ? 'vip' : (code === 'A10' ? 'broken' : 'standard');
+          }
+          const st = seatStates[code];
+          const cls = st === 'standard' ? 'seat' : `seat ${st}`;
+          const label = st === 'broken' ? '✕' : (st === 'pmr' ? '♿' : n);
+          html += `<button type="button" class="${cls}" onclick="cycleAdminSeat('${code}')">${label}</button>`;
+        }
+        return html + `<span class="row-label">${r}</span></div>`;
+      }).join('');
+    }
+    window.cycleAdminSeat = (code) => {
+      const idx = statesCycle.indexOf(seatStates[code]);
+      seatStates[code] = statesCycle[(idx + 1) % statesCycle.length];
+      renderAdminSeats();
+    };
+    renderAdminSeats();
+
+    // Contrôle anti-chevauchement horaire RG-05
+    document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const room = document.getElementById('schedRoom').value;
+      const [hh, mm] = document.getElementById('schedTime').value.split(':').map(Number);
+      const startMin = hh * 60 + mm;
+      const dur = Number(document.getElementById('schedFilm').value);
+      const endMin = startMin + dur + 20;
+
+      // Créneaux occupés Salle 1 : 14:30-17:36 (870..1056) et 18:00-21:06 (1080..1266)
+      const conflict = room === 'Salle 1' && (
+        (startMin < 1056 && endMin > 870) || (startMin < 1266 && endMin > 1080)
+      );
+
+      const res = document.getElementById('schedResult');
+      if (conflict) {
+        res.innerHTML = `<div class="alert alert-danger">⛔ <strong>Conflit détecté (HTTP 409 — RG-05) :</strong> La Salle 1 est déjà occupée sur ce créneau (marge de 20 min de nettoyage incluse). Choisissez après 21:10 ou une autre salle.</div>`;
+      } else {
+        const eh = String(Math.floor(endMin / 60) % 24).padStart(2, '0');
+        const em = String(endMin % 60).padStart(2, '0');
+        res.innerHTML = `<div class="alert alert-emerald">✓ <strong>Séance validée (HTTP 201) :</strong> ${room} réservée de ${document.getElementById('schedTime').value} à ${eh}:${em} (nettoyage inclus).</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

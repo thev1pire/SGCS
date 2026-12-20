@@ -1,0 +1,86 @@
+@startuml 02_contrats_interfaces_api
+title Diagramme des Interfaces Logicielles & Contrats de Services (Backend .NET)
+
+skinparam shadowing false
+skinparam interface {
+  BackgroundColor #FEFCE8
+  BorderColor #B45309
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+
+interface IAuthService <<interface>> {
+  + RegisterAsync(dto : RegisterDto) : Task<AuthResponseDto>
+  + LoginAsync(dto : LoginDto) : Task<AuthResponseDto>
+  + GetCurrentUserAsync(userId : int) : Task<UserProfileDto>
+  + UpdateProfileAsync(userId : int, dto : UpdateProfileDto) : Task
+}
+
+interface IFilmService <<interface>> {
+  + GetAllAsync(filter : FilmFilterDto) : Task<PagedResult<FilmDto>>
+  + GetByIdAsync(id : int) : Task<FilmDetailDto>
+  + CreateAsync(dto : CreateFilmDto, poster : IFormFile) : Task<FilmDto>
+  + UpdateAsync(id : int, dto : UpdateFilmDto) : Task<FilmDto>
+  + ArchiveAsync(id : int) : Task
+  + AddReviewAsync(filmId : int, userId : int, dto : AvisDto) : Task
+}
+
+interface ISalleService <<interface>> {
+  + GetAllAsync() : Task<List<SalleDto>>
+  + GetSeatMapAsync(salleId : int) : Task<List<SiegeDto>>
+  + CreateWithSeatsAsync(dto : CreateSalleDto) : Task<SalleDto>
+  + UpdateSeatAsync(salleId : int, siegeId : int, dto : UpdateSiegeDto) : Task
+}
+
+interface ISeanceService <<interface>> {
+  + GetAllAsync(filter : SeanceFilterDto) : Task<List<SeanceDto>>
+  + GetRealtimeSeatMapAsync(seanceId : int) : Task<SeanceSeatMapDto>
+  + ScheduleAsync(dto : CreateSeanceDto) : Task<SeanceDto>
+  + CheckOverlapAsync(salleId : int, debut : DateTime, fin : DateTime) : Task<bool>
+  + CancelAsync(seanceId : int) : Task
+}
+
+interface IReservationService <<interface>> {
+  + LockSeatsAsync(userId : int?, dto : CreateReservationDto) : Task<ReservationDto>
+  + ConfirmAndPayAsync(reservationId : int, dto : PaiementDto) : Task<ConfirmationDto>
+  + CancelAsync(reservationId : int, userId : int, isAdmin : bool) : Task
+  + GetUserReservationsAsync(userId : int) : Task<List<ReservationDto>>
+  + ReleaseExpiredReservationsAsync() : Task<int>
+}
+
+interface IBilletService <<interface>> {
+  + GenerateTicketsAsync(reservationId : int) : Task<List<BilletDto>>
+  + ValidateQRCodeAsync(codeQR : string) : Task<ValidationBilletDto>
+  + ExportTicketPdfAsync(billetId : int, userId : int) : Task<byte[]>
+}
+
+interface IDashboardService <<interface>> {
+  + GetKpisAsync(debut : DateTime, fin : DateTime) : Task<DashboardKpiDto>
+  + GetRevenueChartAsync(days : int) : Task<List<DailyRevenueDto>>
+  + GetTopFilmsAsync(limit : int) : Task<List<TopFilmDto>>
+}
+
+' Implémentations concrètes
+class AuthService
+class FilmService
+class SalleService
+class SeanceService
+class ReservationService
+class BilletService
+class DashboardService
+
+IAuthService <|.. AuthService
+IFilmService <|.. FilmService
+ISalleService <|.. SalleService
+ISeanceService <|.. SeanceService
+IReservationService <|.. ReservationService
+IBilletService <|.. BilletService
+IDashboardService <|.. DashboardService
+
+' Dépendances entre services
+ReservationService --> IBilletService : utilise >
+SeanceService --> IFilmService : vérifie durée >
+
+@enduml

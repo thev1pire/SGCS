@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Espace Client & Mes Billets</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">🎬</div>
+      Ciné<span>Vision</span>
+    </a>
+    <nav class="nav-menu">
+      <a href="index.html">À l'affiche</a>
+      <a href="reservation.html">Réserver</a>
+      <a href="mes-billets.html" class="active">Mes Billets</a>
+    </nav>
+    <div class="nav-actions">
+      <span class="badge badge-emerald">👤 Yacoub Benali (Client)</span>
+      <a href="login.html" class="btn btn-secondary btn-sm">Déconnexion</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <h1 class="section-title">Mon Espace Client</h1>
+      <a href="reservation.html" class="btn btn-primary btn-sm">+ Nouvelle Réservation</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchClientTab('upcoming', this)">🎟️ Réservations à venir (2)</button>
+      <button class="tab-btn" onclick="switchClientTab('history', this)">📜 Historique (2)</button>
+      <button class="tab-btn" onclick="switchClientTab('profile', this)">⚙️ Mon Profil</button>
+    </div>
+
+    <!-- Onglet À venir -->
+    <section id="tab-upcoming" style="display:flex; flex-direction:column; gap:18px;">
+      <!-- Réservation annulable (>= 2h) -->
+      <div class="ticket-card" id="resCard1">
+        <div class="ticket-left">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <span class="badge badge-emerald" id="res1Badge">CONFIRMÉE</span>
+              <span class="badge badge-muted" style="margin-left:6px;">Réf: RES-2026-004821</span>
+            </div>
+            <span style="font-size:12.5px; color:var(--text-secondary);">Début dans 5h 30min (Annulation autorisée — RG-10)</span>
+          </div>
+          <h3 style="font-size:21px; margin-bottom:6px;">Dune : Deuxième Partie — IMAX VOSTFR</h3>
+          <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+            📅 Demain, 09 Décembre 2026 à 18:00 • 🏛️ Salle 1 — IMAX • 💺 Sièges : <strong style="color:var(--gold);">E7 (VIP), E8 (VIP)</strong> • 💰 216 DH
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">📄 Télécharger PDF</button>
+            <button class="btn btn-danger-outline btn-sm" id="cancelBtn1">✕ Annuler la réservation</button>
+          </div>
+        </div>
+        <div class="ticket-right">
+          <div class="qr-box" id="qr1"></div>
+          <span style="font-size:11px; color:var(--text-secondary);">CINE-2026-S1-E7</span>
+        </div>
+      </div>
+
+      <!-- Réservation non annulable (< 2h avant séance) -->
+      <div class="ticket-card">
+        <div class="ticket-left">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <span class="badge badge-emerald">CONFIRMÉE</span>
+              <span class="badge badge-muted" style="margin-left:6px;">Réf: RES-2026-004790</span>
+            </div>
+            <span class="badge badge-amber">⏰ Début dans 45 min (&lt; 2h : non annulable)</span>
+          </div>
+          <h3 style="font-size:21px; margin-bottom:6px;">Interstellar (Reprise IMAX) — VOSTFR</h3>
+          <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+            📅 Aujourd'hui à 14:30 • 🏛️ Salle 1 — IMAX • 💺 Siège : <strong style="color:var(--gold);">D5 (Standard)</strong> • 💰 90 DH
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">📄 Télécharger PDF</button>
+            <button class="btn btn-secondary btn-sm" disabled style="opacity:0.45; cursor:not-allowed;" title="Règle RG-10 : Annulation possible au plus tard 2h avant la séance">
+              🔒 Annulation indisponible (&lt; 2h)
+            </button>
+          </div>
+        </div>
+        <div class="ticket-right">
+          <div class="qr-box" id="qr2"></div>
+          <span style="font-size:11px; color:var(--text-secondary);">CINE-2026-S1-D5</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Onglet Historique -->
+    <section id="tab-history" class="card" style="display:none;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Référence</th>
+              <th>Film</th>
+              <th>Date Séance</th>
+              <th>Siège(s)</th>
+              <th>Montant</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>RES-2026-004112</td>
+              <td><strong>Oppenheimer</strong> (VF)</td>
+              <td>28/11/2026 — 19:30</td>
+              <td>C6, C7</td>
+              <td>140 DH</td>
+              <td><span class="badge badge-blue">Terminée (Billet scanné)</span></td>
+            </tr>
+            <tr>
+              <td>RES-2026-003904</td>
+              <td><strong>The Batman</strong> (VOSTFR)</td>
+              <td>15/11/2026 — 21:00</td>
+              <td>F4</td>
+              <td>100 DH</td>
+              <td><span class="badge badge-crimson">Annulée (Remboursée)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Onglet Profil -->
+    <section id="tab-profile" class="card" style="display:none; max-width:620px;">
+      <h3 style="margin-bottom:16px;">Informations personnelles (PUT /api/auth/profile)</h3>
+      <form onsubmit="event.preventDefault(); document.getElementById('profMsg').style.display='flex';">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Nom</label>
+            <input type="text" class="input" value="Benali" />
+          </div>
+          <div class="form-group">
+            <label>Prénom</label>
+            <input type="text" class="input" value="Yacoub" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="input" value="yacoub.benali@cinevision.ma" disabled style="opacity:0.7;" />
+        </div>
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="tel" class="input" value="+212 6 12 34 56 78" />
+        </div>
+        <button type="submit" class="btn btn-primary">💾 Enregistrer les modifications</button>
+        <div id="profMsg" class="alert alert-emerald" style="display:none; margin-top:12px;">
+          ✓ Profil mis à jour avec succès.
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    document.getElementById('qr1').innerHTML = renderQrSvg('CINE-2026-S1-E7', 110);
+    document.getElementById('qr2').innerHTML = renderQrSvg('CINE-2026-S1-D5', 110);
+
+    function switchClientTab(name, btn) {
+      ['upcoming', 'history', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === name ? (t === 'upcoming' ? 'flex' : 'block') : 'none';
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    document.getElementById('cancelBtn1').addEventListener('click', () => {
+      if (confirm('Confirmer l’annulation de RES-2026-004821 ? Les sièges E7 et E8 seront immédiatement libérés.')) {
+        const badge = document.getElementById('res1Badge');
+        badge.className = 'badge badge-crimson';
+        badge.textContent = 'ANNULÉE (REMBOURSÉE)';
+        document.getElementById('cancelBtn1').remove();
+      }
+    });
+  </script>
+</body>
+</html>

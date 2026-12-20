@@ -1,0 +1,90 @@
+@startuml 01_activite_reservation_en_ligne
+title Diagramme d'Activité - Processus de Réservation de Places en Ligne
+
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+}
+
+|Client|
+start
+:Consulter le catalogue des films;
+:Choisir un film et une séance;
+
+|Frontend (React)|
+:Demander le plan de salle\n(GET /api/seances/{id}/plan-sieges);
+
+|Backend (ASP.NET Core)|
+:Récupérer les sièges de la salle\net leur état (Libre / Verrouillé / Occupé);
+
+|Frontend (React)|
+:Afficher le plan interactif de la salle;
+
+|Client|
+:Sélectionner les sièges (1 à 8)\net choisir le tarif par siège;
+if (Code promo saisi ?) then (Oui)
+  :Saisir le code promotionnel;
+endif
+:Cliquer sur "Continuer vers le paiement";
+
+|Frontend (React)|
+if (Utilisateur connecté ?) then (Non)
+  :Rediriger vers Connexion / Inscription;
+  |Client|
+  :S'authentifier (JWT);
+endif
+|Frontend (React)|
+:Envoyer demande de verrouillage\n(POST /api/reservations);
+
+|Backend (ASP.NET Core)|
+:Démarrer transaction SQL;
+:Vérifier disponibilité réelle des sièges;
+if (Tous les sièges sont libres ?) then (Non)
+  :Annuler transaction (Rollback);
+  |Frontend (React)|
+  :Afficher message d'erreur\net rafraîchir le plan de salle;
+  stop
+else (Oui)
+  |Backend (ASP.NET Core)|
+  :Valider code promo si présent\net calculer le montant total;
+  :Créer Réservation (Statut = EnAttente,\nExpiration = Maintenant + 10 min);
+  :Valider transaction (Commit);
+endif
+
+|Frontend (React)|
+:Afficher récapitulatif, formulaire paiement\net compte à rebours (10:00);
+
+|Client|
+if (Délai de 10 min expiré ?) then (Oui)
+  |Backend (ASP.NET Core)|
+  :BackgroundService passe la réservation\nà "Expiree" et libère les sièges;
+  |Frontend (React)|
+  :Notifier l'expiration de la session;
+  stop
+else (Non)
+  |Client|
+  :Valider le paiement;
+  |Backend (ASP.NET Core)|
+  :Traiter le paiement;
+  if (Paiement accepté ?) then (Non)
+    :Enregistrer Paiement (Echoue);
+    |Frontend (React)|
+    :Afficher erreur de paiement\n(possibilité de réessayer avant expiration);
+    stop
+  else (Oui)
+    |Backend (ASP.NET Core)|
+    :Enregistrer Paiement (Reussi);
+    :Passer Réservation à "Confirmee";
+    :Générer les Billets avec QR Codes uniques;
+    |Frontend (React)|
+    :Afficher confirmation et E-Billets\n(QR Code + bouton PDF);
+    |Client|
+    :Télécharger / Conserver l'E-Billet;
+    stop
+  endif
+endif
+
+@enduml

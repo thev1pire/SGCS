@@ -1,0 +1,55 @@
+@startuml 01_seq_authentification_jwt
+title Diagramme de Séquence - Authentification Sécurisée (JWT + RBAC)
+
+skinparam shadowing false
+autonumber
+
+actor "Utilisateur\n(Client / Caissier / Admin)" as User
+participant "Frontend React\n(LoginPage / AuthContext)" as React
+participant "AuthController\n(.NET Web API)" as Ctrl
+participant "AuthService\n(BCrypt + JWT)" as Svc
+database "Base de Données\n(Utilisateurs)" as DB
+
+User -> React : Saisit email + mot de passe et valide
+React -> Ctrl : POST /api/auth/login { email, motDePasse }
+activate Ctrl
+
+Ctrl -> Svc : AuthentifierAsync(loginDto)
+activate Svc
+
+Svc -> DB : SELECT * FROM Utilisateurs WHERE Email = @email
+activate DB
+DB --> Svc : Utilisateur (ou null)
+deactivate DB
+
+alt Utilisateur inexistant OU Compte désactivé
+  Svc --> Ctrl : UnauthorizedException("Identifiants invalides ou compte bloqué")
+  Ctrl --> React : 401 Unauthorized
+  React --> User : Affiche message d'erreur
+else Utilisateur trouvé et actif
+  Svc -> Svc : BCrypt.Verify(motDePasse, user.MotDePasseHash)
+  alt Mot de passe incorrect
+    Svc --> Ctrl : UnauthorizedException("Mot de passe incorrect")
+    Ctrl --> React : 401 Unauthorized
+    React --> User : Affiche message d'erreur
+  else Mot de passe valide
+    Svc -> Svc : Générer JWT (Claims: Sub, Email, Role, Exp)
+    Svc --> Ctrl : AuthResponseDto { Token, UserInfo (Nom, Role) }
+    deactivate Svc
+    Ctrl --> React : 200 OK { token, user }
+    deactivate Ctrl
+
+    React -> React : Stocker JWT & mettre à jour AuthContext
+    React -> React : Configurer Header Axios (Authorization: Bearer <token>)
+
+    alt Role == Admin
+      React --> User : Redirection vers /admin/dashboard
+    else Role == Caissier
+      React --> User : Redirection vers /caissier/guichet
+    else Role == Client
+      React --> User : Redirection vers page d'accueil ou réservation en cours
+    end
+  end
+end
+
+@enduml

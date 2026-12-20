@@ -1,0 +1,157 @@
+/* eslint-disable react-refresh/only-export-components */
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '../api/axiosClient';
+import { authApi } from '../api/authApi';
+import { RoleUtilisateur, type Utilisateur } from '../types/cinema';
+
+interface AuthContextValue {
+  user: Utilisateur | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  isClient: boolean;
+  isCaissier: boolean;
+  isAdmin: boolean;
+  hasRole: (roles: RoleUtilisateur[]) => boolean;
+  login: (email: string, motDePasse: string) => Promise<Utilisateur>;
+  loginDemo: (role: RoleUtilisateur) => Utilisateur;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const DEMO_USERS: Record<RoleUtilisateur, Utilisateur> = {
+  Client: {
+    id: 101,
+    nom: 'El Amrani',
+    prenom: 'Yassine',
+    email: 'client@sgsc.ma',
+    telephone: '+212 6 12 34 56 78',
+    role: RoleUtilisateur.Client,
+    estActif: true,
+    dateCreation: '2026-01-15T10:00:00Z',
+  },
+  Caissier: {
+    id: 201,
+    nom: 'Bennani',
+    prenom: 'Salma',
+    email: 'guichet@sgsc.ma',
+    telephone: '+212 6 98 76 54 32',
+    role: RoleUtilisateur.Caissier,
+    estActif: true,
+    dateCreation: '2026-01-10T09:00:00Z',
+  },
+  Admin: {
+    id: 1,
+    nom: 'Mansouri',
+    prenom: 'Karim',
+    email: 'admin@sgsc.ma',
+    telephone: '+212 6 00 11 22 33',
+    role: RoleUtilisateur.Admin,
+    estActif: true,
+    dateCreation: '2026-01-01T08:00:00Z',
+  },
+};
+
+function readStoredUser(): Utilisateur | null {
+  try {
+    const raw = localStorage.getItem(AUTH_USER_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as Utilisateur;
+  } catch {
+    localStorage.removeItem(AUTH_USER_KEY);
+    return null;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [token, setToken] = useState<string | null>(() =>
+    localStorage.getItem(AUTH_TOKEN_KEY),
+  );
+  const [user, setUser] = useState<Utilisateur | null>(() => readStoredUser());
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_USER_KEY);
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener('sgsc:unauthorized', handleUnauthorized);
+    return () => {
+      window.removeEventListener('sgsc:unauthorized', handleUnauthorized);
+    };
+  }, [logout]);
+
+  const login = useCallback(async (email: string, motDePasse: string) => {
+    setIsLoading(true);
+    try {
+      const data = await authApi.login({ email, motDePasse });
+      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.utilisateur));
+      setToken(data.token);
+      setUser(data.utilisateur);
+      return data.utilisateur;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const loginDemo = useCallback((role: RoleUtilisateur): Utilisateur => {
+    const demoUser = DEMO_USERS[role];
+    const demoToken = `demo-jwt-${role.toLowerCase()}-${Date.now()}`;
+    localStorage.setItem(AUTH_TOKEN_KEY, demoToken);
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(demoUser));
+    setToken(demoToken);
+    setUser(demoUser);
+    return demoUser;
+  }, []);
+
+  const hasRole = useCallback(
+    (roles: RoleUtilisateur[]) => {
+      if (!user) return false;
+      return roles.includes(user.role);
+    },
+    [user],
+  );
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      token,
+      isAuthenticated: Boolean(user && token),
+      isLoading,
+      isClient: user?.role === RoleUtilisateur.Client,
+      isCaissier: user?.role === RoleUtilisateur.Caissier,
+      isAdmin: user?.role === RoleUtilisateur.Admin,
+      hasRole,
+      login,
+      loginDemo,
+      logout,
+    }),
+    [user, token, isLoading, hasRole, login, loginDemo, logout],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth doit être utilisé à l’intérieur d’un AuthProvider.');
+  }
+  return context;
+}

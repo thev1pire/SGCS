@@ -1,0 +1,259 @@
+@startuml 01_diagramme_classes
+title Diagramme de Classes - Système de Gestion d'une Salle de Cinéma
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  HeaderBackgroundColor #EFF6FF
+  FontSize 12
+}
+skinparam enum {
+  BackgroundColor #FEFCE8
+  BorderColor #B45309
+}
+
+' ============================
+' ÉNUMÉRATIONS
+' ============================
+enum RoleUtilisateur {
+  Client
+  Caissier
+  Admin
+}
+
+enum StatutFilm {
+  Affiche
+  Prochainement
+  Archive
+}
+
+enum TypeProjection {
+  Standard2D
+  Projection3D
+  IMAX
+  DolbyAtmos
+}
+
+enum TypeSiege {
+  Standard
+  VIP
+  PMR
+}
+
+enum LangueSeance {
+  VF
+  VOSTFR
+  VO
+}
+
+enum FormatSeance {
+  F2D
+  F3D
+  IMAX
+}
+
+enum StatutSeance {
+  Programmee
+  EnCours
+  Terminee
+  Annulee
+}
+
+enum StatutReservation {
+  EnAttente
+  Confirmee
+  Annulee
+  Expiree
+}
+
+enum CanalReservation {
+  EnLigne
+  Guichet
+}
+
+enum CategorieTarif {
+  Normal
+  Etudiant
+  Enfant
+  VIP
+}
+
+enum ModePaiement {
+  CarteBancaire
+  Especes
+  TPE
+}
+
+enum StatutPaiement {
+  EnAttente
+  Reussi
+  Echoue
+  Rembourse
+}
+
+' ============================
+' CLASSES MÉTIER
+' ============================
+class Utilisateur {
+  - id : int
+  - nom : string
+  - prenom : string
+  - email : string
+  - motDePasseHash : string
+  - telephone : string
+  - role : RoleUtilisateur
+  - estActif : bool
+  - dateCreation : DateTime
+  --
+  + sInscrire() : bool
+  + seConnecter(email : string, mdp : string) : string
+  + modifierProfil() : void
+  + activerDesactiver(etat : bool) : void
+}
+
+class Genre {
+  - id : int
+  - nom : string
+}
+
+class Film {
+  - id : int
+  - titre : string
+  - synopsis : string
+  - dureeMinutes : int
+  - dateSortie : DateOnly
+  - realisateur : string
+  - acteurs : string
+  - afficheUrl : string
+  - bandeAnnonceUrl : string
+  - classificationAge : string
+  - statut : StatutFilm
+  - estActif : bool
+  --
+  + calculerNoteMoyenne() : double
+  + archiver() : void
+}
+
+class Salle {
+  - id : int
+  - nom : string
+  - capacite : int
+  - nombreRangees : int
+  - siegesParRangee : int
+  - typeProjection : TypeProjection
+  - estActive : bool
+  --
+  + genererPlanSieges() : List<Siege>
+  + getCapaciteActive() : int
+}
+
+class Siege {
+  - id : int
+  - rangee : string
+  - numero : int
+  - typeSiege : TypeSiege
+  - supplementPrix : decimal
+  - estActif : bool
+  --
+  + getCodeSiege() : string
+  + changerStatut(actif : bool) : void
+}
+
+class Seance {
+  - id : int
+  - dateHeureDebut : DateTime
+  - dateHeureFin : DateTime
+  - langue : LangueSeance
+  - format : FormatSeance
+  - prixBase : decimal
+  - statut : StatutSeance
+  --
+  + calculerHeureFin(dureeFilm : int) : DateTime
+  + getSiegesDisponibles() : List<Siege>
+  + getTauxRemplissage() : double
+  + annulerSeance() : void
+}
+
+class Promotion {
+  - id : int
+  - code : string
+  - pourcentageReduction : decimal
+  - dateDebut : DateTime
+  - dateFin : DateTime
+  - estActive : bool
+  --
+  + estValide(date : DateTime) : bool
+  + calculerReduction(montant : decimal) : decimal
+}
+
+class Reservation {
+  - id : int
+  - reference : string
+  - dateReservation : DateTime
+  - dateExpiration : DateTime?
+  - montantTotal : decimal
+  - statut : StatutReservation
+  - canal : CanalReservation
+  --
+  + calculerMontantTotal() : decimal
+  + confirmer() : void
+  + annuler() : bool
+  + estExpiree() : bool
+}
+
+class Billet {
+  - id : int
+  - codeQR : string
+  - categorieTarif : CategorieTarif
+  - prixFinal : decimal
+  - estUtilise : bool
+  - dateValidation : DateTime?
+  --
+  + genererCodeQR() : string
+  + validerEntree() : bool
+  + exporterPDF() : byte[]
+}
+
+class Paiement {
+  - id : int
+  - montant : decimal
+  - modePaiement : ModePaiement
+  - statut : StatutPaiement
+  - referenceTransaction : string
+  - datePaiement : DateTime
+  --
+  + traiterPaiement() : bool
+  + rembourser() : bool
+}
+
+class Avis {
+  - id : int
+  - note : int
+  - commentaire : string
+  - dateAvis : DateTime
+  --
+  + validerNote() : bool
+}
+
+' ============================
+' RELATIONS ET CARDINALITÉS
+' ============================
+Film "0..*" -- "1..*" Genre : appartient à >
+Salle "1" *-- "1..*" Siege : compose >
+Film "1" -- "0..*" Seance : est projeté lors de >
+Salle "1" -- "0..*" Seance : accueille >
+
+Utilisateur "0..1" -- "0..*" Reservation : effectue >
+Seance "1" -- "0..*" Reservation : concerne >
+Promotion "0..1" -- "0..*" Reservation : s'applique à >
+
+Reservation "1" *-- "1..*" Billet : contient >
+Siege "1" -- "0..*" Billet : est attribué à >
+Reservation "1" -- "0..1" Paiement : est réglée par >
+
+Utilisateur "1" -- "0..*" Avis : rédige >
+Film "1" -- "0..*" Avis : reçoit >
+
+@enduml

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Accueil & Catalogue des Films</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">🎬</div>
+      Ciné<span>Vision</span>
+    </a>
+    <nav class="nav-menu">
+      <a href="index.html" class="active">À l'affiche</a>
+      <a href="#prochainement">Prochainement</a>
+      <a href="film-detail.html">Séances du jour</a>
+      <a href="mes-billets.html">Mes Billets</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-secondary btn-sm">Connexion</a>
+      <a href="login.html?tab=register" class="btn btn-primary btn-sm">Inscription</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div>
+        <div class="hero-meta">
+          <span class="badge badge-crimson">🔥 FILM VEDETTE</span>
+          <span class="badge badge-gold">★ 4.9 / 5</span>
+          <span class="badge badge-muted">IMAX • Dolby Atmos</span>
+          <span class="badge badge-muted">2h 46min</span>
+        </div>
+        <h1>Dune : Deuxième Partie</h1>
+        <p>
+          Paul Atréides s'unit à Chani et aux Fremen pour mener la révolte contre les conspirateurs
+          qui ont détruit sa famille. Vivez l'expérience en salle IMAX Laser 4K avec choix de sièges en temps réel.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="reservation.html" class="btn btn-primary">🎟️ Réserver une séance</a>
+          <a href="film-detail.html" class="btn btn-secondary">▶ Bande-annonce & Détails</a>
+        </div>
+      </div>
+      <div class="hero-poster-card">
+        <span class="badge badge-gold" style="width:fit-content; margin-bottom:10px;">Salle 1 — IMAX</span>
+        <div style="font-size:26px; font-weight:900; letter-spacing:2px;">DUNE : PART II</div>
+        <div style="font-size:13px; color:#fde68a; margin-top:4px;">Prochaines séances : 14:30 • 18:00 • 21:15</div>
+      </div>
+    </section>
+
+    <!-- Barre de recherche et filtres -->
+    <section class="filter-bar">
+      <input type="text" id="searchInput" class="input" style="flex:2; min-width:220px;" placeholder="🔍 Rechercher un film par titre ou réalisateur..." />
+      <select id="genreFilter" class="select" style="flex:1; min-width:150px;">
+        <option value="all">Tous les genres</option>
+        <option value="Sci-Fi">Science-Fiction</option>
+        <option value="Action">Action</option>
+        <option value="Drame">Drame</option>
+        <option value="Animation">Animation</option>
+      </select>
+      <select id="formatFilter" class="select" style="flex:1; min-width:140px;">
+        <option value="all">Tous formats</option>
+        <option value="IMAX">IMAX</option>
+        <option value="3D">3D</option>
+        <option value="2D">2D</option>
+      </select>
+      <select id="langFilter" class="select" style="flex:1; min-width:130px;">
+        <option value="all">VF & VOSTFR</option>
+        <option value="VF">VF</option>
+        <option value="VOSTFR">VOSTFR</option>
+      </select>
+    </section>
+
+    <!-- Films à l'affiche -->
+    <section style="margin-bottom:44px;">
+      <div class="section-header">
+        <h2 class="section-title">Films à l'affiche</h2>
+        <span class="badge badge-emerald" id="movieCountBadge">6 films disponibles</span>
+      </div>
+
+      <div class="movie-grid" id="movieGrid"></div>
+    </section>
+
+    <!-- Prochainement -->
+    <section id="prochainement">
+      <div class="section-header">
+        <h2 class="section-title">Prochainement au cinéma</h2>
+        <span class="badge badge-blue">Sorties à venir</span>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="display:flex; gap:18px; align-items:center;">
+          <div class="poster poster-avatar" style="width:110px; height:140px; border-radius:10px; flex-shrink:0;">
+            <span class="badge badge-blue" style="font-size:10px;">3D</span>
+            <div style="font-size:13px; font-weight:800;">AVATAR 3</div>
+          </div>
+          <div>
+            <span class="badge badge-gold">Sortie : 18 Décembre</span>
+            <h3 style="margin:8px 0 6px;">Avatar : Fire and Ash</h3>
+            <p style="font-size:13.5px; color:var(--text-secondary);">Science-Fiction • 3h 05min • James Cameron</p>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Préventes IMAX 3D bientôt disponibles.</p>
+          </div>
+        </div>
+        <div class="card" style="display:flex; gap:18px; align-items:center;">
+          <div class="poster poster-batman" style="width:110px; height:140px; border-radius:10px; flex-shrink:0;">
+            <span class="badge badge-crimson" style="font-size:10px;">IMAX</span>
+            <div style="font-size:13px; font-weight:800;">BATMAN II</div>
+          </div>
+          <div>
+            <span class="badge badge-gold">Sortie : Janvier 2027</span>
+            <h3 style="margin:8px 0 6px;">The Batman : Part II</h3>
+            <p style="font-size:13.5px; color:var(--text-secondary);">Action / Thriller • 2h 40min • Matt Reeves</p>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Ajoutez à vos favoris pour être notifié.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © 2026 CinéVision — Projet CSI : Gestion d'une Salle de Cinéma (Frontend React.js • Backend ASP.NET Core Web API)
+  </footer>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    const movies = [
+      { title: "Dune : Deuxième Partie", genre: "Sci-Fi", format: "IMAX", lang: "VOSTFR", duration: "2h 46m", rating: "4.9", age: "+12", poster: "poster-dune", times: ["14:30", "18:00", "21:15"] },
+      { title: "Interstellar (Reprise IMAX)", genre: "Sci-Fi", format: "IMAX", lang: "VOSTFR", duration: "2h 49m", rating: "4.9", age: "TP", poster: "poster-interstellar", times: ["16:00", "20:30"] },
+      { title: "Oppenheimer", genre: "Drame", format: "2D", lang: "VF", duration: "3h 00m", rating: "4.8", age: "+12", poster: "poster-oppenheimer", times: ["15:00", "19:30"] },
+      { title: "Spider-Man : Beyond", genre: "Animation", format: "3D", lang: "VF", duration: "2h 18m", rating: "4.7", age: "TP", poster: "poster-spiderman", times: ["13:30", "16:15", "18:45"] },
+      { title: "Avatar : La Voie de l'Eau", genre: "Action", format: "3D", lang: "VF", duration: "3h 12m", rating: "4.6", age: "TP", poster: "poster-avatar", times: ["14:00", "19:00"] },
+      { title: "The Batman", genre: "Action", format: "2D", lang: "VOSTFR", duration: "2h 56m", rating: "4.7", age: "+12", poster: "poster-batman", times: ["17:30", "21:00"] }
+    ];
+
+    function renderMovies() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const g = document.getElementById('genreFilter').value;
+      const f = document.getElementById('formatFilter').value;
+      const l = document.getElementById('langFilter').value;
+
+      const filtered = movies.filter(m =>
+        m.title.toLowerCase().includes(q) &&
+        (g === 'all' || m.genre === g) &&
+        (f === 'all' || m.format === f) &&
+        (l === 'all' || m.lang === l)
+      );
+
+      document.getElementById('movieCountBadge').textContent = `${filtered.length} film(s) trouvé(s)`;
+      document.getElementById('movieGrid').innerHTML = filtered.map(m => `
+        <article class="movie-card">
+          <a href="film-detail.html" class="poster ${m.poster}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-gold">★ ${m.rating}</span>
+              <span class="badge badge-crimson">${m.format}</span>
+            </div>
+            <div>
+              <span class="badge badge-muted" style="margin-bottom:6px;">${m.lang} • ${m.age}</span>
+              <div class="poster-title-art">${m.title}</div>
+            </div>
+          </a>
+          <div class="movie-body">
+            <div class="movie-meta">
+              <span>${m.genre}</span>
+              <span>⏱ ${m.duration}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">Séances aujourd'hui :</div>
+            <div class="showtime-pills">
+              ${m.times.map(t => `<a href="reservation.html" class="pill-time">${t}</a>`).join('')}
+            </div>
+            <a href="film-detail.html" class="btn btn-secondary btn-sm" style="margin-top:auto;">Voir détails & séances</a>
+          </div>
+        </article>
+      `).join('') || `<p style="color:var(--text-secondary);">Aucun film ne correspond à vos filtres.</p>`;
+    }
+
+    ['searchInput', 'genreFilter', 'formatFilter', 'langFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderMovies);
+    });
+    renderMovies();
+  </script>
+</body>
+</html>

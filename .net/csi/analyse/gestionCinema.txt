@@ -1,0 +1,879 @@
+================================================================================
+              CAHIER DES CHARGES & ANALYSE COMPLÈTE DU PROJET
+              SYSTÈME DE GESTION D'UNE SALLE DE CINÉMA
+================================================================================
+
+Matière / Module : Conception des Systèmes d'Information (CSI)
+Sujet            : Conception et Réalisation d'une Application Web de Gestion
+                   d'une Salle / Complexe de Cinéma
+Architecture     : Frontend React.js | Backend ASP.NET Core Web API (.NET)
+Date             : 2026
+                 
+================================================================================
+TABLE DES MATIÈRES
+================================================================================
+1.  PRÉSENTATION GÉNÉRALE ET CAHIER DES CHARGES
+2.  ÉTUDE DE L'EXISTANT ET IDENTIFICATION DES ACTEURS
+3.  SPÉCIFICATION DES BESOINS FONCTIONNELS
+4.  SPÉCIFICATION DES BESOINS NON FONCTIONNELS
+5.  RÈGLES DE GESTION (RG)
+6.  ANALYSE ET CONCEPTION UML (BASE POUR LES DIAGRAMMES)
+7.  MODÈLE LOGIQUE DE DONNÉES (MLD)
+8.  ARCHITECTURE TECHNIQUE ET CHOIX TECHNOLOGIQUES (REACT + .NET)
+9.  SPÉCIFICATION DES ENDPOINTS DE L'API REST
+10. INVENTAIRE DES INTERFACES (POUR LES MAQUETTES)
+11. STRATÉGIE DE DÉPLOIEMENT ET D'HÉBERGEMENT
+12. PLANIFICATION DU PROJET ET STRUCTURE DU RAPPORT FINAL
+
+
+================================================================================
+1. PRÉSENTATION GÉNÉRALE ET CAHIER DES CHARGES
+================================================================================
+
+1.1 Contexte et Problématique
+-----------------------------
+La gestion traditionnelle d'une salle de cinéma (ou d'un complexe cinématographique)
+repose souvent sur des procédures manuelles ou des outils peu intégrés : vente
+uniquement au guichet physique, gestion des horaires sur tableurs, absence de
+visibilité en temps réel sur les sièges disponibles et difficulté à suivre la
+rentabilité des films projetés.
+
+Cette organisation engendre plusieurs problèmes majeurs :
+  - Longues files d'attente au guichet, surtout avant les séances populaires.
+  - Risques d'erreurs de placement (double vente d'un même siège) ou de
+    chevauchement d'horaires dans une même salle.
+  - Manque d'informations accessibles en ligne pour les spectateurs (horaires,
+    bandes-annonces, disponibilité des places, tarifs).
+  - Absence de statistiques fiables et instantanées pour la direction (taux de
+    remplissage, recettes journalières/mensuelles, films les plus rentables).
+
+1.2 Objectifs du Projet
+-----------------------
+L'objectif est de concevoir, développer et héberger une application web complète
+et moderne permettant de digitaliser intégralement l'exploitation d'un cinéma :
+  1. Offrir aux spectateurs un portail intuitif pour consulter les films à
+     l'affiche, les séances disponibles et réserver leurs places en ligne via
+     un plan interactif de la salle.
+  2. Générer automatiquement des billets électroniques (E-Tickets) munis d'un
+     QR Code unique afin de fluidifier le contrôle d'accès à l'entrée.
+  3. Fournir aux caissiers une interface rapide pour la vente sur place et la
+     vérification/validation des billets.
+  4. Mettre à disposition de l'administrateur un Back-Office complet pour gérer
+     les films, les salles, les séances, les tarifs, les utilisateurs et suivre
+     les indicateurs clés de performance (KPIs).
+
+1.3 Livrables Attendus (Conformément au Travail Demandé)
+--------------------------------------------------------
+  1. Cahier des charges détaillé (présent document).
+  2. Dossier d'Analyse et Conception UML (dossier /uml).
+  3. Maquettes des interfaces utilisateur (dossier /maquette).
+  4. Application fonctionnelle :
+       - Module de connexion et gestion des rôles (Authentification sécurisée).
+       - Interfaces Client, Caissier et Administrateur en React.
+       - API REST sécurisée et base de données en .NET.
+       - Hébergement en ligne accessible publiquement.
+  5. Rapport de projet structuré et présentation orale le jour du contrôle.
+
+
+================================================================================
+2. ÉTUDE DE L'EXISTANT ET IDENTIFICATION DES ACTEURS
+================================================================================
+
+2.1 Limites de la Gestion Classique vs Solution Proposée
+--------------------------------------------------------
+  +-------------------------------+------------------------------------------+
+  | Gestion Classique             | Solution Proposée (Web React + .NET)     |
+  +-------------------------------+------------------------------------------+
+  | Achat uniquement sur place    | Réservation en ligne 24h/24 + guichet    |
+  | Placement libre ou manuel     | Plan de salle interactif en temps réel   |
+  | Billets papier à risques      | E-Billet sécurisé avec QR Code unique    |
+  | Planning sur Excel            | Planification automatisée anti-conflits  |
+  | Bilan financier manuel        | Tableau de bord analytique temps réel    |
+  +-------------------------------+------------------------------------------+
+
+2.2 Identification des Acteurs
+------------------------------
+Le système fait intervenir 4 acteurs principaux (avec héritage de rôles) :
+
+  1. Visiteur (Utilisateur non authentifié)
+     - Consulte la page d'accueil, les films à l'affiche et les sorties à venir.
+     - Recherche et filtre les films (genre, date, format 2D/3D/IMAX, langue).
+     - Consulte les détails d'un film (synopsis, casting, durée, bande-annonce)
+       et les horaires des séances.
+     - Peut créer un compte Client ou se connecter.
+
+  2. Client (Utilisateur inscrit et authentifié)
+     - Hérite de toutes les fonctionnalités du Visiteur.
+     - Sélectionne une séance et choisit ses sièges sur le plan de la salle.
+     - Choisit la catégorie tarifaire (Normal, Étudiant, Enfant, VIP).
+     - Effectue le paiement (simulé ou via passerelle de test) et obtient son
+       E-Billet (PDF / QR Code).
+     - Consulte son historique de réservations et peut annuler une réservation
+       selon les conditions en vigueur.
+     - Gère son profil personnel et peut laisser un avis/note sur un film vu.
+
+  3. Caissier / Agent d'Accueil (Personnel authentifié)
+     - Vend des billets directement au guichet pour les clients sur place.
+     - Consulte en temps réel le taux de remplissage des salles.
+     - Scanne ou saisit le code d'un E-Billet (QR Code) pour valider l'entrée
+       du spectateur dans la salle.
+     - Imprime ou réédite un billet en cas de besoin.
+
+  4. Administrateur / Gérant (Super-utilisateur authentifié)
+     - Gère le catalogue des films (Ajouter, Modifier, Archiver/Supprimer).
+     - Gère les genres cinématographiques.
+     - Gère les salles (nom, capacité, type d'écran, génération de la grille
+       des sièges : Standard, VIP, PMR).
+     - Planifie et gère les séances (avec détection automatique de conflits).
+     - Configure les grilles tarifaires et codes promotionnels.
+     - Gère les comptes utilisateurs (création de comptes Caissier, activation/
+       désactivation de comptes).
+     - Consulte le tableau de bord statistique (recettes, ventes, occupation).
+
+
+================================================================================
+3. SPÉCIFICATION DES BESOINS FONCTIONNELS
+================================================================================
+
+Les besoins fonctionnels sont regroupés en 6 modules métiers.
+
+3.1 Module 1 : Authentification et Gestion des Utilisateurs
+-----------------------------------------------------------
+  - EF-01 : Inscription d'un nouveau Client (nom, prénom, email, téléphone,
+            mot de passe fort).
+  - EF-02 : Connexion sécurisée par email et mot de passe avec génération d'un
+            jeton JWT (Access Token + Refresh Token).
+  - EF-03 : Déconnexion et gestion du profil utilisateur (modification des infos
+            personnelles et changement de mot de passe).
+  - EF-04 : Gestion du contrôle d'accès basé sur les rôles (RBAC : Admin,
+            Caissier, Client).
+  - EF-05 : Administration des utilisateurs par l'Admin (lister, créer un
+            caissier, bloquer/débloquer un compte).
+
+3.2 Module 2 : Catalogue de Films et Programmation
+--------------------------------------------------
+  - EF-06 : Affichage des films "À l'affiche" et "Prochainement" sur la page
+            d'accueil (avec carrousel/bannière des films mis en avant).
+  - EF-07 : Recherche multi-critères (titre, genre, date de séance, langue
+            VF/VOSTFR, format 2D/3D/IMAX).
+  - EF-08 : Page détaillée d'un film : affiche, synopsis, réalisateur, casting,
+            durée, classification d'âge, note moyenne, bande-annonce intégrée
+            (YouTube) et liste des séances groupées par date.
+  - EF-09 : CRUD complet des films et genres par l'Administrateur (avec upload
+            d'affiche).
+
+3.3 Module 3 : Gestion des Salles et des Séances
+------------------------------------------------
+  - EF-10 : CRUD des salles de cinéma (Nom, nombre de rangées, sièges par
+            rangée, équipements : 2D, 3D, IMAX, Dolby Atmos).
+  - EF-11 : Génération automatique du plan de sièges d'une salle avec
+            possibilité de marquer certains sièges comme VIP, PMR (Personne à
+            Mobilité Réduite) ou Hors Service.
+  - EF-12 : Planification des séances par l'Administrateur : choix du film, de
+            la salle, de la date/heure de début, de la langue, du format et du
+            tarif de base.
+  - EF-13 : Calcul automatique de l'heure de fin (heure début + durée film +
+            temps de nettoyage) et blocage en cas de chevauchement dans la
+            même salle.
+
+3.4 Module 4 : Réservation Interactive et Paiement
+--------------------------------------------------
+  - EF-14 : Visualisation du plan de la salle pour une séance donnée avec code
+            couleur clair :
+              * Disponible (Standard / VIP / PMR)
+              * Sélectionné par l'utilisateur courant
+              * Verrouillé temporairement (en cours de paiement par un autre)
+              * Occupé / Réservé
+  - EF-15 : Sélection d'un ou plusieurs sièges et attribution d'un tarif par
+            siège (Normal, Étudiant, Enfant, VIP).
+  - EF-16 : Application éventuelle d'un code promotionnel valide.
+  - EF-17 : Blocage temporaire des sièges sélectionnés pendant 10 minutes le
+            temps de finaliser le paiement.
+  - EF-18 : Finalisation du paiement (simulation sécurisée Carte Bancaire /
+            CMI / Stripe Test) et confirmation immédiate de la réservation.
+
+3.5 Module 5 : Billetterie, E-Ticket et Guichet
+-----------------------------------------------
+  - EF-19 : Génération automatique d'un E-Billet contenant les détails de la
+            séance, le(s) siège(s) et un QR Code unique chiffré/signé.
+  - EF-20 : Téléchargement du billet au format PDF et consultation dans
+            l'espace "Mes Réservations" du Client.
+  - EF-21 : Annulation d'une réservation par le Client (dans la limite du délai
+            autorisé avant la séance) libérant immédiatement les sièges.
+  - EF-22 : Interface de vente au guichet pour le Caissier (sélection rapide
+            séance/sièges, paiement Espèces ou TPE, impression billet).
+  - EF-23 : Vérification/Scan du QR Code par le Caissier à l'entrée de la salle
+            (indique : Valide -> marquage comme utilisé, Déjà utilisé, ou
+            Invalide / Mauvaise séance).
+
+3.6 Module 6 : Tableau de Bord et Statistiques (Admin)
+------------------------------------------------------
+  - EF-24 : Indicateurs clés (KPIs) : Chiffre d'affaires (jour/semaine/mois),
+            nombre total de billets vendus, taux de remplissage moyen, nombre
+            de séances actives.
+  - EF-25 : Graphiques analytiques :
+              * Évolution des recettes sur les 30 derniers jours.
+              * Top 5 des films les plus vus / les plus rentables.
+              * Répartition des ventes (En ligne vs Guichet).
+  - EF-26 : Consultation et filtrage de la liste de toutes les réservations et
+            transactions financières.
+
+
+================================================================================
+4. SPÉCIFICATION DES BESOINS NON FONCTIONNELS
+================================================================================
+
+  - ENF-01 (Sécurité) :
+      * Mots de passe hachés (BCrypt / ASP.NET Identity PasswordHasher).
+      * Authentification stateless par JWT avec expiration courte et validation
+        stricte des rôles sur chaque endpoint de l'API.
+      * Protection contre les failles courantes : injections SQL (paramétrage
+        via EF Core), XSS, CSRF, CORS configuré uniquement pour le frontend.
+      * Validation des données côté Frontend (UX) ET côté Backend (Sécurité).
+
+  - ENF-02 (Intégrité et Gestion de la Concurrence) :
+      * Empêcher strictement que deux utilisateurs réservent le même siège sur
+        la même séance (transactions SQL + contrainte d'unicité en base de
+        données + verrouillage temporaire).
+
+  - ENF-03 (Performance) :
+      * Temps de réponse moyen de l'API inférieur à 500 ms.
+      * Pagination côté serveur pour les listes volumineuses (réservations,
+        films, utilisateurs).
+      * Chargement optimisé des images (affiches compressées / lazy loading).
+
+  - ENF-04 (Ergonomie et Design / UI-UX) :
+      * Interface moderne en thème sombre ("Dark Mode Cinéma") mettant en
+        valeur les affiches de films.
+      * Design 100% Responsive (PC, Tablette, Smartphone).
+      * Retours visuels clairs (loaders, notifications toast, messages d'erreur
+        explicites en français).
+
+  - ENF-05 (Maintenabilité et Qualité du Code) :
+      * Séparation stricte Frontend / Backend via API REST documentée (Swagger).
+      * Respect des principes SOLID et de l'architecture en couches en .NET.
+      * Composants réutilisables et structuration modulaire en React.
+
+  - ENF-06 (Disponibilité et Hébergement) :
+      * Déploiement sur des plateformes cloud accessibles via HTTPS.
+      * Gestion propre des configurations par variables d'environnement
+        (aucun secret ou mot de passe en dur dans le dépôt Git).
+
+
+================================================================================
+5. RÈGLES DE GESTION (RG)
+================================================================================
+
+  - RG-01 : Un utilisateur doit posséder une adresse email unique dans le
+            système.
+  - RG-02 : Un film appartient à un ou plusieurs genres (ex: Action, Sci-Fi).
+  - RG-03 : Une salle est composée d'un ensemble fixe de sièges identifiés de
+            façon unique par (Salle, Rangée, Numéro) — ex: Salle 1, A-12.
+  - RG-04 : Une séance concerne exactement un film et se déroule dans une seule
+            salle.
+  - RG-05 : Deux séances programmées dans une même salle ne peuvent jamais se
+            chevaucher. Une marge obligatoire de 20 minutes (nettoyage et
+            entrée/sortie) est ajoutée après la durée du film :
+            HeureFinEffective = HeureDebut + DureeFilm + 20 min.
+  - RG-06 : Un siège ne peut être associé qu'à un seul billet actif (statut
+            EnAttente ou Confirmee) pour une séance donnée.
+  - RG-07 : Lorsqu'un client sélectionne des sièges, ceux-ci sont bloqués
+            temporairement pendant 10 minutes. Sans confirmation de paiement à
+            l'issue du délai, la réservation passe au statut "Expiree" et les
+            sièges redeviennent automatiquement disponibles.
+  - RG-08 : Un client ne peut réserver au maximum que 8 sièges par transaction
+            en ligne (pour limiter les abus/spéculations).
+  - RG-09 : Le prix final d'un billet dépend du tarif de base de la séance, du
+            supplément éventuel (format 3D/IMAX ou siège VIP) et de la
+            catégorie tarifaire (ex: -20% Étudiant, -35% Enfant).
+  - RG-10 : Une réservation confirmée peut être annulée par le client au plus
+            tard 2 heures avant le début de la séance. Passé ce délai, aucun
+            remboursement/annulation n'est autorisé.
+  - RG-11 : Chaque billet confirmé possède un code QR unique. Une fois scanné
+            et validé à l'entrée, son statut passe à "Utilise" et il ne peut
+            plus être validé une seconde fois ni annulé.
+  - RG-12 : Impossible de supprimer définitivement un film ou une salle ayant
+            des séances passées ou à venir liées à des réservations (utilisation
+            de la suppression logique / archivage `EstActif = false`).
+  - RG-13 : Un client ne peut poster un avis/note sur un film que s'il est
+            authentifié (et idéalement s'il a déjà assisté à une séance de ce
+            film — un seul avis par client et par film).
+
+
+================================================================================
+6. ANALYSE ET CONCEPTION UML (BASE POUR LES DIAGRAMMES DU DOSSIER /uml)
+================================================================================
+
+Cette section définit précisément les éléments à représenter dans les diagrammes
+UML (StarUML, Visual Paradigm, Draw.io ou PlantUML).
+
+6.1 Diagramme de Cas d'Utilisation (Use Case)
+---------------------------------------------
+Acteurs :
+  - Visiteur
+  - Client (hérite de Visiteur)
+  - Caissier
+  - Administrateur
+
+Cas d'utilisation par acteur :
+
+  [Visiteur]
+    - Consulter le catalogue des films
+    - Rechercher / Filtrer un film
+    - Consulter les détails d'un film et ses séances
+    - S'inscrire
+    - S'authentifier
+
+  [Client] (hérite de Visiteur)
+    - Réserver des places
+        -- <<include>> --> S'authentifier
+        -- <<include>> --> Choisir sièges sur le plan de salle
+        -- <<include>> --> Effectuer le paiement
+        -- <<extend>>  <-- Appliquer un code promo
+    - Consulter / Télécharger ses E-Billets (QR Code)
+    - Annuler une réservation
+    - Consulter son historique de réservations
+    - Gérer son profil
+    - Noter / Commenter un film
+
+  [Caissier]
+    - S'authentifier
+    - Vendre un billet au guichet
+        -- <<include>> --> Choisir sièges sur le plan de salle
+        -- <<include>> --> Encaisser le paiement (Espèces / Carte)
+    - Contrôler / Scanner un billet (QR Code)
+    - Consulter l'état de remplissage des séances
+
+  [Administrateur]
+    - S'authentifier
+    - Gérer les films et les genres (CRUD)
+    - Gérer les salles et plans de sièges (CRUD)
+    - Planifier et gérer les séances (CRUD)
+        -- <<include>> --> Vérifier absence de chevauchement horaire
+    - Gérer les tarifs et promotions (CRUD)
+    - Gérer les utilisateurs et comptes caissiers
+    - Consulter le tableau de bord et les statistiques
+
+6.2 Description Textuelle des Cas d'Utilisation Majeurs
+-------------------------------------------------------
+
+  A) Cas d'utilisation : Réserver des places en ligne
+     - Acteur principal : Client
+     - Préconditions    : Le client est authentifié ; la séance est future et
+                          possède au moins un siège disponible.
+     - Scénario nominal :
+         1. Le client sélectionne un film puis une séance.
+         2. Le système affiche le plan interactif de la salle avec l'état de
+            chaque siège.
+         3. Le client sélectionne 1 à 8 sièges libres et choisit le tarif de
+            chaque place (Normal, Étudiant, Enfant).
+         4. Le système vérifie la disponibilité, verrouille les sièges pour
+            10 minutes et crée une réservation "EnAttente".
+         5. Le système affiche le récapitulatif et le montant total.
+         6. Le client saisit ses informations de paiement et valide.
+         7. Le système enregistre le paiement, passe la réservation à
+            "Confirmee" et génère les billets avec QR Codes uniques.
+         8. Le système affiche les E-Billets téléchargeables.
+     - Scénarios alternatifs / Exceptions :
+         * E1 (Étape 4) : Un siège vient d'être pris par un autre utilisateur ->
+           le système affiche une alerte et rafraîchit le plan de salle.
+         * E2 (Étape 6) : Le délai de 10 min expire ou le paiement échoue ->
+           la réservation est annulée/expirée et les sièges sont libérés.
+
+  B) Cas d'utilisation : Planifier une séance
+     - Acteur principal : Administrateur
+     - Préconditions    : L'administrateur est connecté ; au moins un film actif
+                          et une salle active existent.
+     - Scénario nominal :
+         1. L'admin choisit un film, une salle, une date/heure de début, la
+            langue (VF/VOSTFR), le format (2D/3D/IMAX) et le prix de base.
+         2. Le système calcule l'heure de fin (durée du film + 20 min).
+         3. Le système vérifie qu'aucune autre séance n'occupe cette salle sur
+            cet intervalle.
+         4. Le système enregistre la séance et la rend visible dans le
+            catalogue public.
+     - Exception :
+         * E1 (Étape 3) : Chevauchement détecté -> le système refuse la
+           création et indique le créneau en conflit.
+
+  C) Cas d'utilisation : Valider un billet à l'entrée
+     - Acteur principal : Caissier
+     - Scénario nominal :
+         1. Le caissier scanne le QR Code du spectateur (ou saisit le code).
+         2. Le système vérifie l'existence du billet, son statut et que la
+            séance correspond à la date/heure actuelle.
+         3. Le système marque le billet comme "EstUtilise = true" avec
+            l'horodatage de validation et affiche un écran vert "ACCÈS VALIDÉ"
+            (Nom du film, Salle, Siège).
+     - Exceptions :
+         * E1 : Billet déjà utilisé -> écran rouge "BILLET DÉJÀ SCANNÉ" avec
+           l'heure du premier scan.
+         * E2 : Billet annulé ou inexistant -> écran rouge "BILLET INVALIDE".
+
+6.3 Diagramme de Classes (Entités, Attributs, Méthodes et Relations)
+--------------------------------------------------------------------
+
+  1. Utilisateur
+     - id : int (PK)
+     - nom : string
+     - prenom : string
+     - email : string (Unique)
+     - motDePasseHash : string
+     - telephone : string
+     - role : enum { Client, Caissier, Admin }
+     - estActif : bool
+     - dateCreation : DateTime
+     + seConnecter(), modifierProfil()
+
+  2. Genre
+     - id : int (PK)
+     - nom : string (Unique)
+
+  3. Film
+     - id : int (PK)
+     - titre : string
+     - synopsis : text
+     - dureeMinutes : int
+     - dateSortie : Date
+     - realisateur : string
+     - acteurs : string
+     - afficheUrl : string
+     - bandeAnnonceUrl : string
+     - classificationAge : string (ex: "TP", "+12", "+16")
+     - statut : enum { Affiche, Prochainement, Archive }
+     - estActif : bool
+     + getNoteMoyenne()
+
+  4. Salle
+     - id : int (PK)
+     - nom : string (Unique, ex: "Salle 1 - IMAX")
+     - capacite : int
+     - nombreRangees : int
+     - siegesParRangee : int
+     - typeProjection : enum { Standard2D, Projection3D, IMAX, DolbyAtmos }
+     - estActive : bool
+     + genererPlanSieges()
+
+  5. Siege
+     - id : int (PK)
+     - rangee : string (ex: "A", "B", "C")
+     - numero : int (ex: 1..15)
+     - typeSiege : enum { Standard, VIP, PMR }
+     - supplementPrix : decimal
+     - estActif : bool (false si siège cassé/hors service)
+     - salleId : int (FK -> Salle)
+
+  6. Seance
+     - id : int (PK)
+     - dateHeureDebut : DateTime
+     - dateHeureFin : DateTime
+     - langue : enum { VF, VOSTFR, VO }
+     - format : enum { F2D, F3D, IMAX }
+     - prixBase : decimal
+     - statut : enum { Programmee, EnCours, Terminee, Annulee }
+     - filmId : int (FK -> Film)
+     - salleId : int (FK -> Salle)
+     + getSiegesDisponibles(), verifierDisponibilite()
+
+  7. Promotion (Optionnel mais recommandé)
+     - id : int (PK)
+     - code : string (Unique)
+     - pourcentageReduction : decimal
+     - dateDebut : DateTime
+     - dateFin : DateTime
+     - estActive : bool
+
+  8. Reservation
+     - id : int (PK)
+     - reference : string (Unique, ex: "RES-2026-000142")
+     - dateReservation : DateTime
+     - dateExpiration : DateTime (null si confirmée)
+     - montantTotal : decimal
+     - statut : enum { EnAttente, Confirmee, Annulee, Expiree }
+     - canal : enum { EnLigne, Guichet }
+     - utilisateurId : int (FK -> Utilisateur, nullable si vente guichet anonyme)
+     - seanceId : int (FK -> Seance)
+     - promotionId : int (FK -> Promotion, nullable)
+     + calculerTotal(), confirmer(), annuler()
+
+  9. Billet
+     - id : int (PK)
+     - codeQR : string (Unique / GUID signé)
+     - categorieTarif : enum { Normal, Etudiant, Enfant, VIP }
+     - prixFinal : decimal
+     - estUtilise : bool
+     - dateValidation : DateTime (nullable)
+     - reservationId : int (FK -> Reservation)
+     - siegeId : int (FK -> Siege)
+     + validerEntree(), genererPDF()
+
+  10. Paiement
+     - id : int (PK)
+     - montant : decimal
+     - modePaiement : enum { CarteBancaire, Especes, TPE }
+     - statut : enum { EnAttente, Reussi, Echoue, Rembourse }
+     - referenceTransaction : string
+     - datePaiement : DateTime
+     - reservationId : int (FK -> Reservation, Unique)
+
+  11. Avis
+     - id : int (PK)
+     - note : int (1 à 5)
+     - commentaire : text
+     - dateAvis : DateTime
+     - utilisateurId : int (FK -> Utilisateur)
+     - filmId : int (FK -> Film)
+
+Relations et Cardinalités principales :
+  - Film (0..*) <-----> (1..*) Genre           (Association N-N via FilmGenre)
+  - Salle (1) <◆>-----> (1..*) Siege           (Composition)
+  - Film (1) ---------> (0..*) Seance
+  - Salle (1) --------> (0..*) Seance
+  - Utilisateur (0..1) -> (0..*) Reservation
+  - Seance (1) -------> (0..*) Reservation
+  - Promotion (0..1) -> (0..*) Reservation
+  - Reservation (1) <◆>-> (1..*) Billet        (Composition)
+  - Siege (1) --------> (0..*) Billet
+  - Reservation (1) --> (0..1) Paiement
+  - Utilisateur (1) --> (0..*) Avis
+  - Film (1) ---------> (0..*) Avis
+
+6.4 Diagrammes de Séquence à Réaliser (dans /uml)
+-------------------------------------------------
+  1. DS-01 : Authentification et obtention du token JWT.
+  2. DS-02 : Réservation de sièges en ligne (avec vérification concurrence,
+             verrouillage temporaire 10 min, paiement et génération QR Code).
+  3. DS-03 : Planification d'une séance par l'Admin (vérification chevauchement).
+  4. DS-04 : Contrôle et validation d'un billet QR Code par le Caissier.
+
+6.5 Diagramme d'États-Transitions (Cycle de vie d'une Réservation)
+------------------------------------------------------------------
+  [Création / Sélection sièges]
+         |
+         v
+   ( EnAttente ) --- [Délai 10 min dépassé / Paiement échoué] ---> ( Expiree )
+         |
+   [Paiement réussi]
+         |
+         v
+   ( Confirmee ) --- [Annulation Client >= 2h avant séance] -----> ( Annulee )
+         |
+   [Scan QR Code à l'entrée]
+         |
+         v
+   ( Utilisée / Terminée )
+
+
+================================================================================
+7. MODÈLE LOGIQUE DE DONNÉES (MLD)
+================================================================================
+
+  UTILISATEURS (Id [PK], Nom, Prenom, Email [UQ], MotDePasseHash, Telephone,
+                Role, EstActif, DateCreation)
+
+  GENRES (Id [PK], Nom [UQ])
+
+  FILMS (Id [PK], Titre, Synopsis, DureeMinutes, DateSortie, Realisateur,
+         Acteurs, AfficheUrl, BandeAnnonceUrl, ClassificationAge, Statut,
+         EstActif)
+
+  FILM_GENRES (FilmId [PK, FK->FILMS], GenreId [PK, FK->GENRES])
+
+  SALLES (Id [PK], Nom [UQ], Capacite, NombreRangees, SiegesParRangee,
+          TypeProjection, EstActive)
+
+  SIEGES (Id [PK], SalleId [FK->SALLES], Rangee, Numero, TypeSiege,
+          SupplementPrix, EstActif)
+          -- Contrainte UNIQUE (SalleId, Rangee, Numero)
+
+  SEANCES (Id [PK], FilmId [FK->FILMS], SalleId [FK->SALLES], DateHeureDebut,
+           DateHeureFin, Langue, Format, PrixBase, Statut)
+
+  PROMOTIONS (Id [PK], Code [UQ], PourcentageReduction, DateDebut, DateFin,
+              EstActive)
+
+  RESERVATIONS (Id [PK], Reference [UQ], UtilisateurId [FK->UTILISATEURS],
+                SeanceId [FK->SEANCES], PromotionId [FK->PROMOTIONS],
+                DateReservation, DateExpiration, MontantTotal, Statut, Canal)
+
+  BILLETS (Id [PK], ReservationId [FK->RESERVATIONS], SiegeId [FK->SIEGES],
+           SeanceId [FK->SEANCES], CodeQR [UQ], CategorieTarif, PrixFinal,
+           EstUtilise, DateValidation)
+           -- Index unique filtré recommandé sur (SeanceId, SiegeId) pour les
+              billets dont la réservation est EnAttente ou Confirmee afin de
+              garantir au niveau SGBD l'impossibilité de double réservation.
+
+  PAIEMENTS (Id [PK], ReservationId [FK->RESERVATIONS, UQ], Montant,
+             ModePaiement, Statut, ReferenceTransaction, DatePaiement)
+
+  AVIS (Id [PK], UtilisateurId [FK->UTILISATEURS], FilmId [FK->FILMS], Note,
+        Commentaire, DateAvis)
+        -- Contrainte UNIQUE (UtilisateurId, FilmId)
+
+
+================================================================================
+8. ARCHITECTURE TECHNIQUE ET CHOIX TECHNOLOGIQUES (REACT + .NET)
+================================================================================
+
+8.1 Architecture Globale
+------------------------
+Architecture Client-Serveur découplée (3 tiers) :
+
+  +------------------------+       HTTPS / JSON       +-----------------------+
+  |   FRONTEND (SPA)       | <----------------------> |   BACKEND API REST    |
+  |   React.js + Vite      |   JWT Bearer Auth        |   ASP.NET Core (.NET) |
+  |   Tailwind CSS         |   (Option: SignalR)      |   EF Core + Services  |
+  +------------------------+                          +-----------+-----------+
+                                                                  |
+                                                             SQL / EF Core
+                                                                  v
+                                                      +-----------------------+
+                                                      |   BASE DE DONNÉES     |
+                                                      |   SQL Server /        |
+                                                      |   PostgreSQL          |
+                                                      +-----------------------+
+
+8.2 Stack Backend (.NET)
+------------------------
+  - Framework         : ASP.NET Core Web API (.NET 8 LTS)
+  - Langage           : C#
+  - ORM               : Entity Framework Core (approche Code-First + Migrations)
+  - Base de données   : SQL Server (en local) ou PostgreSQL (facile à héberger
+                        gratuitement sur Neon / Supabase / Render)
+  - Sécurité          : JWT Bearer Authentication + BCrypt.Net (ou ASP.NET
+                        Core Identity) + attributs [Authorize(Roles = "...")]
+  - Validation        : FluentValidation ou DataAnnotations sur les DTOs
+  - Documentation API : Swagger / OpenAPI (Swashbuckle)
+  - Génération QR/PDF : QRCoder (QR Code) + QuestPDF (E-Billet PDF)
+  - Tâche de fond     : IHostedService / BackgroundService pour libérer
+                        automatiquement les réservations "EnAttente" expirées
+                        après 10 minutes.
+  - Temps réel (Bonus): SignalR pour actualiser instantanément les sièges
+                        verrouillés/occupés chez tous les clients connectés.
+
+  Structure recommandée du projet Backend (/backend/CinemaApi) :
+    CinemaApi/
+    ├── Controllers/        (AuthController, FilmsController, SallesController,
+    │                        SeancesController, ReservationsController,
+    │                        BilletsController, DashboardController)
+    ├── Models/             (Entités du domaine + Enums)
+    ├── DTOs/               (Requêtes et Réponses API séparées des entités)
+    ├── Data/               (CinemaDbContext, Configurations EF, SeedData)
+    ├── Services/           (Interfaces + Implémentations de la logique métier)
+    ├── BackgroundJobs/     (ReservationExpirationService)
+    ├── Middlewares/        (Gestion globale des exceptions)
+    ├── Migrations/         (Migrations EF Core)
+    └── Program.cs          (Injection de dépendances, JWT, CORS, Swagger)
+
+8.3 Stack Frontend (React)
+--------------------------
+  - Bibliothèque      : React 18+ avec Vite (rapide au build et au dev)
+  - Langage           : TypeScript (recommandé pour la robustesse) ou JavaScript
+  - Routage           : React Router DOM v6 (avec composants ProtectedRoute par
+                        rôle : Client, Caissier, Admin)
+  - Styling           : Tailwind CSS + Lucide React (icônes)
+  - Appels HTTP       : Axios (instance configurée avec intercepteur JWT et
+                        gestion automatique des erreurs 401/403)
+  - État & Cache      : Context API (AuthContext) + TanStack Query (optionnel)
+  - Graphiques Admin  : Recharts ou Chart.js
+  - QR Code           : qrcode.react (affichage) + html5-qrcode (scan caméra
+                        pour l'interface Caissier)
+  - Notifications     : React Hot Toast ou Sonner
+
+  Structure recommandée du projet Frontend (/frontend) :
+    src/
+    ├── api/                (axiosClient.ts + modules authApi, filmApi, etc.)
+    ├── assets/             (images, logos)
+    ├── components/
+    │   ├── common/         (Navbar, Footer, Modal, Loader, ProtectedRoute)
+    │   ├── movies/         (MovieCard, MovieFilter, TrailerModal)
+    │   ├── booking/        (SeatMap, SeatLegend, BookingSummary, TicketCard)
+    │   └── admin/          (SidebarAdmin, StatsCard, RevenueChart)
+    ├── context/            (AuthContext)
+    ├── layouts/            (PublicLayout, AdminLayout, CashierLayout)
+    ├── pages/
+    │   ├── public/         (HomePage, MoviesPage, MovieDetailPage, LoginPage,
+    │   │                    RegisterPage)
+    │   ├── client/         (BookingPage, CheckoutPage, MyTicketsPage,
+    │   │                    ProfilePage)
+    │   ├── cashier/        (PosBookingPage, TicketScannerPage)
+    │   └── admin/          (DashboardPage, ManageMoviesPage, ManageRoomsPage,
+    │                        ManageShowtimesPage, ManageUsersPage)
+    ├── routes/             (AppRoutes)
+    └── App.tsx
+
+
+================================================================================
+9. SPÉCIFICATION DES ENDPOINTS DE L'API REST (.NET)
+================================================================================
+
+  AUTHENTIFICATION (/api/auth)
+    POST   /api/auth/register               Inscription Client
+    POST   /api/auth/login                  Connexion (retourne JWT + infos user)
+    GET    /api/auth/me                     Profil de l'utilisateur connecté
+    PUT    /api/auth/profile                Mise à jour du profil
+
+  FILMS & GENRES (/api/films, /api/genres)
+    GET    /api/films                       Lister films (filtres: titre, genre, statut)
+    GET    /api/films/{id}                  Détails d'un film + ses séances à venir
+    POST   /api/films                       [Admin] Ajouter un film (+ affiche)
+    PUT    /api/films/{id}                  [Admin] Modifier un film
+    DELETE /api/films/{id}                  [Admin] Archiver un film
+    POST   /api/films/{id}/avis             [Client] Ajouter une note/avis
+    GET    /api/genres                      Lister les genres
+    POST   /api/genres                      [Admin] Créer un genre
+
+  SALLES & SIÈGES (/api/salles)
+    GET    /api/salles                      Lister les salles
+    GET    /api/salles/{id}/sieges          Plan complet des sièges d'une salle
+    POST   /api/salles                      [Admin] Créer une salle + générer sièges
+    PUT    /api/salles/{id}                 [Admin] Modifier une salle
+    PATCH  /api/salles/{id}/sieges/{sId}    [Admin] Modifier type/état d'un siège
+
+  SÉANCES (/api/seances)
+    GET    /api/seances                     Lister séances (filtres: filmId, date, salleId)
+    GET    /api/seances/{id}/plan-sieges    Plan des sièges avec statut temps réel
+                                            (Libre, Verrouillé, Occupé)
+    POST   /api/seances                     [Admin] Planifier une séance (anti-conflit)
+    PUT    /api/seances/{id}                [Admin] Modifier une séance
+    DELETE /api/seances/{id}                [Admin] Annuler une séance
+
+  RÉSERVATIONS & PAIEMENTS (/api/reservations)
+    POST   /api/reservations                [Client/Caissier] Verrouiller sièges (EnAttente)
+    POST   /api/reservations/{id}/payer     [Client/Caissier] Confirmer paiement + créer billets
+    POST   /api/reservations/{id}/annuler   [Client/Admin] Annuler (si >= 2h avant)
+    GET    /api/reservations/mes-billets    [Client] Historique et billets du client
+    GET    /api/reservations                [Admin/Caissier] Liste paginée des réservations
+
+  BILLETS & CONTRÔLE (/api/billets)
+    GET    /api/billets/{id}/pdf            [Client/Caissier] Télécharger E-Billet PDF
+    POST   /api/billets/valider             [Caissier] Scanner/Valider un code QR
+
+  ADMINISTRATION & DASHBOARD (/api/admin)
+    GET    /api/admin/dashboard             [Admin] KPIs, recettes, top films, taux occupation
+    GET    /api/admin/utilisateurs          [Admin] Liste des utilisateurs
+    POST   /api/admin/caissiers             [Admin] Créer un compte Caissier
+    PATCH  /api/admin/utilisateurs/{id}/etat [Admin] Activer / Désactiver un compte
+
+
+================================================================================
+10. INVENTAIRE DES INTERFACES (POUR LE DOSSIER /maquette)
+================================================================================
+
+Les maquettes (Figma, Adobe XD ou Balsamiq) doivent couvrir les écrans suivants :
+
+  Espace Public & Client :
+    1. Page d'Accueil : Hero Banner du film vedette, films à l'affiche, sorties
+       à venir, barre de recherche rapide.
+    2. Catalogue des Films : Grille de cartes avec filtres latéraux/haut (genre,
+       format, date).
+    3. Page Détail Film : Affiche, infos, bouton Bande-Annonce, sélection de
+       date et créneaux de séances cliquables, section Avis.
+    4. Pages Connexion & Inscription : Formulaires épurés avec validation.
+    5. Page Réservation (Plan de Salle) : Écran en haut, matrice interactive des
+       sièges (légende couleurs), panneau récapitulatif latéral avec compte à
+       rebours (10:00) et choix du tarif par siège.
+    6. Page Paiement & Confirmation : Formulaire paiement + affichage immédiat
+       de l'E-Billet avec QR Code et bouton Télécharger PDF.
+    7. Espace Client ("Mes Réservations") : Onglets "À venir" (avec QR Code et
+       bouton Annuler) et "Historique".
+
+  Espace Caissier :
+    8. Interface Guichet (POS) : Sélection rapide Film -> Séance -> Sièges ->
+       Encaissement Espèces/TPE.
+    9. Contrôle d'Entrée (Scanner QR) : Zone caméra/saisie manuelle avec retour
+       visuel immédiat (Vert = Validé / Rouge = Refusé).
+
+  Espace Administrateur (Back-Office) :
+   10. Tableau de Bord : 4 cartes KPIs + graphique évolution des ventes + Top
+       films + dernières réservations.
+   11. Gestion des Films : Tableau avec recherche, ajout/édition (modale ou
+       page dédiée) et aperçu de l'affiche.
+   12. Gestion des Salles : Liste des salles + éditeur visuel de la grille de
+       sièges (clic pour passer un siège en VIP / PMR / Hors service).
+   13. Planning des Séances : Vue calendrier/tableau par salle et par jour +
+       formulaire d'ajout avec alerte de conflit.
+   14. Gestion des Utilisateurs & Tarifs : Tableaux de gestion des comptes et
+       promotions.
+
+
+================================================================================
+11. STRATÉGIE DE DÉPLOIEMENT ET D'HÉBERGEMENT
+================================================================================
+
+L'hébergement étant explicitement demandé dans le projet (Point 3), voici une
+architecture de déploiement gratuite / étudiante, fiable et professionnelle :
+
+  1. Code Source & CI/CD :
+       - Dépôt GitHub organisé (monorepo avec dossiers `/frontend` et `/backend`
+         ou deux dépôts séparés).
+       - Branches recommandées : `main` (production) et `dev` (développement).
+
+  2. Base de Données Cloud :
+       - Option recommandée : PostgreSQL sur Neon.tech ou Supabase (tier
+         gratuit permanent, connexion SSL, compatible EF Core via le package
+         `Npgsql.EntityFrameworkCore.PostgreSQL`).
+       - Alternative SQL Server : Somee.com ou Azure SQL (avec crédit Azure
+         for Students).
+
+  3. Backend ASP.NET Core Web API :
+       - Conteneurisation avec un `Dockerfile` multi-stage (.NET 8 SDK -> ASP.NET
+         Runtime).
+       - Hébergement sur Render.com (Web Service Docker), Railway.app ou
+         MonsterASP.NET (hébergement .NET gratuit très populaire pour les
+         projets étudiants).
+       - Configuration des variables d'environnement en production :
+         `ConnectionStrings__DefaultConnection`, `Jwt__Key`, `Jwt__Issuer`,
+         `FrontendUrl` (pour CORS).
+
+  4. Frontend React (Vite) :
+       - Hébergement sur Vercel ou Netlify (déploiement automatique à chaque
+         push sur `main`, HTTPS gratuit).
+       - Variable d'environnement : `VITE_API_URL=https://votre-api.../api`.
+       - Fichier `vercel.json` (rewrites vers `index.html`) pour éviter les
+         erreurs 404 au rafraîchissement des routes React Router.
+
+  5. Stockage des Médias (Affiches de films) :
+       - Cloudinary (plan gratuit) afin que les affiches uploadées ne soient pas
+         perdues lors du redémarrage du serveur backend.
+
+
+================================================================================
+12. PLANIFICATION DU PROJET ET STRUCTURE DU RAPPORT FINAL
+================================================================================
+
+12.1 Découpage en Étapes de Réalisation
+---------------------------------------
+  Phase 1 : Analyse & Cahier des Charges (actuel)
+  Phase 2 : Conception UML complète (Use Case, Classes, Séquence, États) -> /uml
+  Phase 3 : Maquettage UI/UX des écrans principaux -> /maquette
+  Phase 4 : Initialisation Backend .NET (BDD, Entités, Migrations, Auth JWT)
+  Phase 5 : Développement des APIs métiers (Films, Salles, Séances, Réservations,
+            Billets QR Code, Dashboard) + tests Swagger
+  Phase 6 : Développement Frontend React (Pages publiques, Plan de salle
+            interactif, Espace Client, Caissier, Back-Office Admin)
+  Phase 7 : Intégration, Tests de bout en bout (notamment concurrence sièges)
+  Phase 8 : Déploiement & Hébergement (BDD + API + Frontend)
+  Phase 9 : Rédaction du rapport final et préparation de la soutenance
+
+12.2 Structure Recommandée du Rapport Final (Point 4 - 15 pts avec soutenance)
+------------------------------------------------------------------------------
+  - Page de garde, Remerciements, Résumé, Table des matières, Liste des figures
+  - Introduction Générale
+  - Chapitre 1 : Cahier des Charges et Étude Préalable
+      (Contexte, Problématique, Objectifs, Étude de l'existant, Besoins)
+  - Chapitre 2 : Analyse et Conception (UML)
+      (Acteurs, Diagrammes de Cas d'Utilisation, Diagramme de Classes,
+      Diagrammes de Séquence, Diagramme d'États, MLD)
+  - Chapitre 3 : Architecture Technique et Environnement de Travail
+      (Architecture React + .NET, Choix technologiques justifiés, Outils)
+  - Chapitre 4 : Réalisation et Déploiement
+      (Captures d'écran commentées : Connexion, Plan de salle, E-Billet QR,
+      Interface Caissier, Dashboard Admin + Preuve d'hébergement en ligne)
+  - Conclusion Générale et Perspectives d'évolution (ex: application mobile,
+    programme de fidélité, vente de snacks/popcorn en ligne)
+  - Webographie / Bibliographie
+
+================================================================================
+FIN DU DOCUMENT D'ANALYSE
+================================================================================

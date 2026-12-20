@@ -1,0 +1,54 @@
+@startuml 04_seq_validation_billet_qr
+title Diagramme de Séquence - Contrôle et Validation d'un Billet QR Code à l'Entrée
+
+skinparam shadowing false
+autonumber
+
+actor "Spectateur" as Spec
+actor "Caissier / Contrôleur" as Cashier
+participant "Frontend React\n(TicketScannerPage)" as React
+participant "BilletsController\n[Authorize(Roles='Caissier,Admin')]" as Ctrl
+participant "BilletService" as Svc
+database "Base de Données\n(Billets, Reservations, Seances)" as DB
+
+Spec -> Cashier : Présente son E-Billet (Smartphone ou Papier)
+Cashier -> React : Scanne le QR Code (caméra) ou saisit le code
+React -> Ctrl : POST /api/billets/valider { codeQR } (JWT Caissier)
+activate Ctrl
+
+Ctrl -> Svc : ValiderBilletAsync(codeQR)
+activate Svc
+
+Svc -> DB : SELECT Billet + Reservation + Seance + Film + Salle + Siege\nWHERE CodeQR = @codeQR
+DB --> Svc : Billet (ou null)
+
+alt Billet introuvable
+  Svc --> Ctrl : ValidationResult(Valide=false, Raison="Billet inexistant")
+  Ctrl --> React : 404 Not Found
+  React --> Cashier : Écran ROUGE : "BILLET INVALIDE"
+else Billet trouvé
+  alt Reservation.Statut != Confirmee OU Seance.Statut == Annulee
+    Svc --> Ctrl : ValidationResult(Valide=false, Raison="Réservation annulée/non payée")
+    Ctrl --> React : 400 Bad Request
+    React --> Cashier : Écran ROUGE : "BILLET ANNULÉ / NON VALIDE"
+  else Billet.EstUtilise == true
+    Svc --> Ctrl : ValidationResult(Valide=false, Raison="Déjà scanné à " + DateValidation)
+    Ctrl --> React : 409 Conflict
+    React --> Cashier : Écran ROUGE : "BILLET DÉJÀ UTILISÉ"
+  else Séance expirée ou trop lointaine
+    Svc --> Ctrl : ValidationResult(Valide=false, Raison="Mauvaise date/horaire de séance")
+    Ctrl --> React : 400 Bad Request
+    React --> Cashier : Écran ORANGE : "MAUVAISE SÉANCE"
+  else Billet valide et non utilisé
+    Svc -> DB : UPDATE Billets SET EstUtilise = true, DateValidation = NOW()\nWHERE Id = @billetId
+    DB --> Svc : OK
+    Svc --> Ctrl : ValidationResult(Valide=true, Film, Salle, Siege, CategorieTarif)
+    deactivate Svc
+    Ctrl --> React : 200 OK
+    deactivate Ctrl
+    React --> Cashier : Écran VERT : "ACCÈS VALIDÉ" (Salle X - Siège A12)
+    Cashier --> Spec : Autorise l'entrée dans la salle
+  end
+end
+
+@enduml

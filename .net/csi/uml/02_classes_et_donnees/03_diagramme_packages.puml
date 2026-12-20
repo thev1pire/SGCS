@@ -1,0 +1,53 @@
+@startuml 03_diagramme_packages
+title Diagramme de Packages - Architecture Logicielle (React Frontend + ASP.NET Core Backend)
+
+skinparam shadowing false
+skinparam packageStyle folder
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+}
+
+package "Frontend (React.js + Vite)" as Front {
+  package "Pages" as F_Pages {
+    package "Public"
+    package "Client"
+    package "Caissier"
+    package "Admin"
+  }
+  package "Components" as F_Comp
+  package "Context & State (AuthContext)" as F_Ctx
+  package "Services API (Axios + JWT)" as F_Api
+  package "Routes (ProtectedRoute)" as F_Routes
+}
+
+package "Backend (ASP.NET Core Web API - .NET 8)" as Back {
+  package "Presentation (Controllers & Middlewares)" as B_Ctrl
+  package "Application (Services & DTOs)" as B_App
+  package "Domain (Entities & Enums)" as B_Dom
+  package "Infrastructure (EF Core DbContext, Migrations)" as B_Infra
+  package "BackgroundJobs (Expiration Service)" as B_Jobs
+  package "External Integrations (QRCoder, QuestPDF, Cloudinary)" as B_Ext
+}
+
+' Dépendances Frontend
+F_Routes ..> F_Pages
+F_Routes ..> F_Ctx
+F_Pages ..> F_Comp
+F_Pages ..> F_Ctx
+F_Pages ..> F_Api
+F_Ctx ..> F_Api
+
+' Communication REST
+F_Api ..> B_Ctrl : <<HTTP/JSON + JWT>>
+
+' Dépendances Backend (Architecture en couches)
+B_Ctrl ..> B_App
+B_App ..> B_Dom
+B_App ..> B_Infra
+B_App ..> B_Ext
+B_Infra ..> B_Dom
+B_Jobs ..> B_Infra
+B_Jobs ..> B_Dom
+
+@enduml

@@ -1,0 +1,33 @@
+@startuml 04_etats_siege_seance
+title Diagramme d'États-Transitions - État d'un Siège (pour une Séance) & État d'un Billet
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #0F766E
+}
+
+state "Cycle de vie d'un Siège (pour une Séance donnée)" as SiegeLife {
+  [*] --> HorsService : Siège.EstActif == false
+  [*] --> Disponible : Siège.EstActif == true
+
+  Disponible --> Verrouille : Création réservation (EnAttente)\n[Blocage 10 min]
+  Verrouille --> Disponible : Timeout 10 min / Abandon / Échec paiement
+  Verrouille --> Occupe : Paiement confirmé (ou Vente Guichet)
+  Occupe --> Disponible : Annulation réservation (>= 2h avant séance)
+  Occupe --> [*] : Début / Fin de séance
+  Disponible --> [*] : Fin de séance
+  HorsService --> [*]
+}
+
+state "Cycle de vie d'un Billet (QR Code)" as BilletLife {
+  [*] --> Valide : Génération après paiement réussi
+  Valide --> Utilise : Scan QR Code par Caissier\n[Séance en cours / valide]\n/ DateValidation = Now
+  Valide --> Invalide : Annulation réservation / Annulation séance
+  Valide --> Expire : Fin de séance sans présentation
+  Utilise --> [*]
+  Invalide --> [*]
+  Expire --> [*]
+}
+
+@enduml

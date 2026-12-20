@@ -1,0 +1,46 @@
+@startuml 05_seq_annulation_reservation
+title Diagramme de Séquence - Annulation d'une Réservation par le Client (Règle RG-10 : >= 2h)
+
+skinparam shadowing false
+autonumber
+
+actor "Client" as Client
+participant "Frontend React\n(MyTicketsPage)" as React
+participant "ReservationsController\n[Authorize]" as Ctrl
+participant "ReservationService" as Svc
+database "Base de Données\n(Reservations, Billets, Paiements)" as DB
+
+Client -> React : Clique sur "Annuler la réservation" + confirme modale
+React -> Ctrl : POST /api/reservations/{id}/annuler (JWT Client)
+activate Ctrl
+
+Ctrl -> Svc : AnnulerReservationAsync(reservationId, currentUserId)
+activate Svc
+
+Svc -> DB : Charger Reservation + Seance + Billets + Paiement
+DB --> Svc : Reservation
+
+alt Réservation n'appartient pas au client (et non Admin)
+  Svc --> Ctrl : ForbiddenException("Accès refusé")
+  Ctrl --> React : 403 Forbidden
+else Statut != Confirmee OU un billet déjà utilisé
+  Svc --> Ctrl : BadRequestException("Annulation impossible")
+  Ctrl --> React : 400 Bad Request
+  React --> Client : Affiche raison du refus
+else Délai < 2 heures avant Seance.DateHeureDebut (RG-10)
+  Svc --> Ctrl : BadRequestException("Annulation possible uniquement 2h avant la séance")
+  Ctrl --> React : 400 Bad Request
+  React --> Client : Affiche alerte délai dépassé
+else Conditions d'annulation respectées
+  Svc -> DB : BEGIN TRANSACTION
+  Svc -> DB : UPDATE Reservations SET Statut = 'Annulee'
+  Svc -> DB : UPDATE Paiements SET Statut = 'Rembourse'
+  Svc -> DB : COMMIT TRANSACTION\n(Les sièges redeviennent libres automatiquement)
+  Svc --> Ctrl : Success ("Réservation annulée et sièges libérés")
+  deactivate Svc
+  Ctrl --> React : 200 OK
+  deactivate Ctrl
+  React --> Client : Toast confirmation + mise à jour de l'historique
+end
+
+@enduml

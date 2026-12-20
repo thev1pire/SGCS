@@ -1,0 +1,51 @@
+@startuml 02_use_case_client_reservation
+title Diagramme de Cas d'Utilisation Détaillé - Réservation & Espace Client
+left to right direction
+
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  ArrowColor #1E40AF
+}
+
+actor "Client" as Client
+actor "Service Paiement\n(Carte / Stripe Test)" as Payment <<Système Externe>>
+actor "Service Génération\nQR Code & PDF" as TicketGen <<Service Interne>>
+
+rectangle "Module Réservation & Billetterie (Client)" {
+  usecase "Parcourir les séances\nd'un film" as UC_Browse
+  usecase "Visualiser le plan interactif\nde la salle" as UC_Map
+  usecase "Sélectionner les sièges\n(max 8 places)" as UC_Select
+  usecase "Choisir la catégorie tarifaire\n(Normal, Étudiant, Enfant, VIP)" as UC_Tarif
+  usecase "Verrouiller temporairement\nles sièges (10 min)" as UC_Lock
+  usecase "Appliquer un code promo" as UC_Promo
+  usecase "Payer la réservation" as UC_Pay
+  usecase "Générer E-Billet\n(QR Code unique)" as UC_GenTicket
+  usecase "Télécharger le billet PDF" as UC_PDF
+  usecase "Consulter l'historique\ndes réservations" as UC_History
+  usecase "Annuler une réservation\n(>= 2h avant la séance)" as UC_Cancel
+  usecase "Libérer les sièges\nréservés" as UC_Release
+}
+
+Client --> UC_Browse
+Client --> UC_Select
+Client --> UC_History
+Client --> UC_Cancel
+Client --> UC_PDF
+
+UC_Select ..> UC_Map : <<include>>
+UC_Select ..> UC_Tarif : <<include>>
+UC_Select ..> UC_Lock : <<include>>
+UC_Select ..> UC_Pay : <<include>>
+UC_Promo ..> UC_Pay : <<extend>>
+UC_Pay ..> UC_GenTicket : <<include>>
+UC_PDF ..> UC_History : <<extend>>
+UC_Cancel ..> UC_Release : <<include>>
+
+UC_Pay --> Payment
+UC_GenTicket --> TicketGen
+UC_PDF --> TicketGen
+
+@enduml

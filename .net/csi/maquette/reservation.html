@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Réservation & Plan de Salle Interactif</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">🎬</div>
+      Ciné<span>Vision</span>
+    </a>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge badge-crimson" id="stepBadge1">1. Choix des Sièges</span>
+      <span style="color:var(--text-muted);">→</span>
+      <span class="badge badge-muted" id="stepBadge2">2. Paiement (Verrou 10 min)</span>
+      <span style="color:var(--text-muted);">→</span>
+      <span class="badge badge-muted" id="stepBadge3">3. E-Billet QR Code</span>
+    </div>
+    <a href="mes-billets.html" class="btn btn-secondary btn-sm">👤 Yacoub B.</a>
+  </header>
+
+  <main class="container">
+    <!-- Bandeau Infos Séance -->
+    <section class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:24px; padding:16px 22px;">
+      <div>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:18px;">Dune : Deuxième Partie</strong>
+          <span class="badge badge-crimson">IMAX • VOSTFR</span>
+        </div>
+        <div style="font-size:13.5px; color:var(--text-secondary);">
+          📅 Aujourd'hui, 08 Décembre 2026 • ⏰ 18:00 – 20:46 • 🏛️ Salle 1 (IMAX Laser)
+        </div>
+      </div>
+      <div id="timerBox" class="alert alert-amber" style="display:none; padding:8px 14px;">
+        ⏳ Sièges verrouillés : <strong id="countdownDisplay" style="font-size:16px;">09:59</strong>
+      </div>
+    </section>
+
+    <!-- ================= ÉTAPE 1 : PLAN DE SALLE ================= -->
+    <section id="step1View" class="grid-booking">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:10px;">
+          <h2 class="section-title" style="font-size:18px;">Sélectionnez vos sièges (max 8 places — RG-08)</h2>
+          <span class="badge badge-blue">SignalR / Temps réel</span>
+        </div>
+
+        <div class="cinema-screen"></div>
+        <div class="seat-grid-wrapper" id="seatGrid"></div>
+
+        <div class="seat-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#1e293b; border:1px solid #334155;"></span> Standard (90 DH)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(245,197,24,0.2); border:1px solid #f5c518;"></span> VIP (+30 DH)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(59,130,246,0.25); border:1px solid #3b82f6;"></span> PMR</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#e50914;"></span> Sélectionné</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(245,158,11,0.3); border:1px solid #f59e0b;"></span> Verrouillé (10 min)</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#334155; opacity:0.5;"></span> Occupé</div>
+        </div>
+      </div>
+
+      <!-- Panneau Récapitulatif -->
+      <aside class="card">
+        <h3 style="margin-bottom:14px;">Récapitulatif de votre sélection</h3>
+        <div id="selectedSeatsList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
+
+        <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <input type="text" id="promoInput" class="input" style="flex:1;" placeholder="Code promo (essayez CINE20)" />
+          <button class="btn btn-secondary btn-sm" id="applyPromoBtn">Appliquer</button>
+        </div>
+        <div id="promoMsg" style="font-size:12.5px; margin-bottom:12px;"></div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; flex-direction:column; gap:8px; font-size:14px;">
+          <div style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+            <span>Sous-total</span><span id="subtotalText">0 DH</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; color:var(--emerald);" id="discountRow">
+            <span>Réduction promo</span><span id="discountText">0 DH</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:20px; font-weight:800; margin-top:6px;">
+            <span>Total à payer</span><span style="color:var(--gold);" id="totalText">0 DH</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="goToPayBtn" style="width:100%; margin-top:18px;" disabled>
+          🔒 Verrouiller & Passer au Paiement
+        </button>
+        <p style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:10px;">
+          POST /api/reservations — Blocage automatique 10 min (RG-07)
+        </p>
+      </aside>
+    </section>
+
+    <!-- ================= ÉTAPE 2 : PAIEMENT ================= -->
+    <section id="step2View" class="grid-booking" style="display:none;">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom:18px;">Paiement Sécurisé (Simulation Carte / Stripe Test)</h2>
+        <div class="alert alert-emerald" style="margin-bottom:18px;">
+          ✓ Vos sièges sont temporairement verrouillés pour vous. Finalisez le paiement avant la fin du chrono.
+        </div>
+
+        <form id="paymentForm">
+          <div class="form-group">
+            <label>Titulaire de la carte</label>
+            <input type="text" class="input" value="YACOUB BENALI" required />
+          </div>
+          <div class="form-group">
+            <label>Numéro de carte bancaire (Test)</label>
+            <input type="text" class="input" value="4242 •••• •••• 4242" required />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Date d'expiration</label>
+              <input type="text" class="input" value="12/28" required />
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="password" class="input" value="424" required />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" id="backToSeatsBtn">← Modifier mes sièges</button>
+            <button type="submit" class="btn btn-emerald" style="flex:1;">
+              💳 Confirmer et Payer (<span id="payBtnAmount">0 DH</span>)
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="card">
+        <h3 style="margin-bottom:12px;">Détails de la commande</h3>
+        <div id="checkoutSummary" style="font-size:14px; color:var(--text-secondary); display:flex; flex-direction:column; gap:8px;"></div>
+      </aside>
+    </section>
+
+    <!-- ================= ÉTAPE 3 : CONFIRMATION & E-BILLET QR ================= -->
+    <section id="step3View" style="display:none;">
+      <div class="alert alert-emerald" style="margin-bottom:22px; font-size:15px;">
+        🎉 <strong>Réservation confirmée !</strong> Référence : <strong id="resRefCode">RES-2026-004821</strong> — Vos E-Billets avec QR Code unique sont prêts.
+      </div>
+
+      <div id="ticketsContainer" style="display:flex; flex-direction:column; gap:18px; margin-bottom:24px;"></div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Télécharger / Imprimer en PDF (QuestPDF)</button>
+        <a href="mes-billets.html" class="btn btn-secondary">🎟️ Voir dans Mes Réservations</a>
+        <a href="index.html" class="btn btn-secondary">🏠 Retour à l'accueil</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    const BASE_PRICE = 90;
+    const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const occupiedSet = new Set(['C4','C5','C6','D5','D6','D7','E5','E6','F6','F7','B3','B4']);
+    const lockedSet = new Set(['D8','D9']);
+    const brokenSet = new Set(['A10']);
+
+    let selectedSeats = [
+      { code: 'E7', type: 'VIP', tariff: 'Normal' },
+      { code: 'E8', type: 'VIP', tariff: 'Etudiant' }
+    ];
+    let promoDiscountPct = 0;
+    let timerInterval = null;
+
+    function getSeatType(row, num) {
+      if (row === 'A' && (num === 1 || num === 2)) return 'PMR';
+      if (row === 'E' || row === 'F') return 'VIP';
+      return 'Standard';
+    }
+
+    function computeSeatPrice(seat) {
+      let price = BASE_PRICE + (seat.type === 'VIP' ? 30 : 0);
+      if (seat.tariff === 'Etudiant') price = Math.round(price * 0.8);
+      if (seat.tariff === 'Enfant') price = Math.round(price * 0.65);
+      return price;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('seatGrid');
+      grid.innerHTML = rows.map(r => {
+        let html = `<div class="seat-row"><span class="row-label">${r}</span>`;
+        for (let n = 1; n <= 10; n++) {
+          if (n === 6) html += `<div class="seat-aisle"></div>`;
+          const code = `${r}${n}`;
+          const type = getSeatType(r, n);
+          const isOcc = occupiedSet.has(code);
+          const isLock = lockedSet.has(code);
+          const isBroken = brokenSet.has(code);
+          const isSel = selectedSeats.some(s => s.code === code);
+
+          let cls = 'seat';
+          if (type === 'VIP') cls += ' vip';
+          if (type === 'PMR') cls += ' pmr';
+          if (isOcc) cls += ' occupied';
+          else if (isLock) cls += ' locked';
+          else if (isBroken) cls += ' broken';
+          else if (isSel) cls += ' selected';
+
+          const label = isBroken ? '✕' : (type === 'PMR' ? '♿' : n);
+          html += `<button type="button" class="${cls}" data-code="${code}" data-type="${type}" ${isOcc || isLock || isBroken ? 'disabled' : ''}>${label}</button>`;
+        }
+        html += `<span class="row-label">${r}</span></div>`;
+        return html;
+      }).join('');
+
+      grid.querySelectorAll('.seat:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.code;
+          const type = btn.dataset.type;
+          const idx = selectedSeats.findIndex(s => s.code === code);
+          if (idx >= 0) {
+            selectedSeats.splice(idx, 1);
+          } else {
+            if (selectedSeats.length >= 8) {
+              alert('Règle RG-08 : Maximum 8 sièges par réservation en ligne.');
+              return;
+            }
+            selectedSeats.push({ code, type, tariff: 'Normal' });
+          }
+          renderGrid();
+          renderSummary();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const list = document.getElementById('selectedSeatsList');
+      if (selectedSeats.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-muted); font-size:13.5px;">Cliquez sur un siège libre sur le plan de salle pour commencer.</p>`;
+      } else {
+        list.innerHTML = selectedSeats.map((s, i) => `
+          <div style="background:var(--bg-elevated); border:1px solid var(--border); padding:10px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong>Siège ${s.code}</strong>
+              <span class="badge ${s.type === 'VIP' ? 'badge-gold' : 'badge-muted'}" style="margin-left:6px;">${s.type}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <select class="select" style="padding:4px 8px; font-size:12px;" onchange="changeTariff(${i}, this.value)">
+                <option value="Normal" ${s.tariff === 'Normal' ? 'selected' : ''}>Normal</option>
+                <option value="Etudiant" ${s.tariff === 'Etudiant' ? 'selected' : ''}>Étudiant (-20%)</option>
+                <option value="Enfant" ${s.tariff === 'Enfant' ? 'selected' : ''}>Enfant (-35%)</option>
+              </select>
+              <strong style="min-width:56px; text-align:right;">${computeSeatPrice(s)} DH</strong>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const subtotal = selectedSeats.reduce((acc, s) => acc + computeSeatPrice(s), 0);
+      const discount = Math.round(subtotal * (promoDiscountPct / 100));
+      const total = subtotal - discount;
+
+      document.getElementById('subtotalText').textContent = `${subtotal} DH`;
+      document.getElementById('discountText').textContent = discount > 0 ? `- ${discount} DH (${promoDiscountPct}%)` : '0 DH';
+      document.getElementById('totalText').textContent = `${total} DH`;
+      document.getElementById('payBtnAmount').textContent = `${total} DH`;
+      document.getElementById('goToPayBtn').disabled = selectedSeats.length === 0;
+    }
+
+    window.changeTariff = (idx, val) => {
+      selectedSeats[idx].tariff = val;
+      renderSummary();
+    };
+
+    document.getElementById('applyPromoBtn').addEventListener('click', () => {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const msg = document.getElementById('promoMsg');
+      if (code === 'CINE20') {
+        promoDiscountPct = 20;
+        msg.innerHTML = `<span style="color:var(--emerald);">✓ Code CINE20 appliqué (-20% de réduction)</span>`;
+      } else {
+        promoDiscountPct = 0;
+        msg.innerHTML = `<span style="color:var(--danger);">✕ Code promo invalide ou expiré (essayez CINE20)</span>`;
+      }
+      renderSummary();
+    });
+
+    function setStep(step) {
+      document.getElementById('step1View').style.display = step === 1 ? 'grid' : 'none';
+      document.getElementById('step2View').style.display = step === 2 ? 'grid' : 'none';
+      document.getElementById('step3View').style.display = step === 3 ? 'block' : 'none';
+      document.getElementById('timerBox').style.display = step === 2 ? 'flex' : 'none';
+
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById('stepBadge' + n);
+        b.className = 'badge ' + (n === step ? 'badge-crimson' : (n < step ? 'badge-emerald' : 'badge-muted'));
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      let secs = 600;
+      timerInterval = setInterval(() => {
+        secs--;
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        document.getElementById('countdownDisplay').textContent = `${m}:${s}`;
+        if (secs <= 0) clearInterval(timerInterval);
+      }, 1000);
+    }
+
+    document.getElementById('goToPayBtn').addEventListener('click', () => {
+      const total = document.getElementById('totalText').textContent;
+      document.getElementById('checkoutSummary').innerHTML = `
+        <div><strong>Film :</strong> Dune : Deuxième Partie (IMAX VOSTFR)</div>
+        <div><strong>Séance :</strong> 08/12/2026 à 18:00 — Salle 1</div>
+        <div><strong>Sièges (${selectedSeats.length}) :</strong> ${selectedSeats.map(s => `${s.code} (${s.tariff})`).join(', ')}</div>
+        <div style="font-size:18px; color:var(--gold); margin-top:8px;"><strong>Montant total : ${total}</strong></div>
+      `;
+      setStep(2);
+      startTimer();
+    });
+
+    document.getElementById('backToSeatsBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      setStep(1);
+    });
+
+    document.getElementById('paymentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearInterval(timerInterval);
+      const container = document.getElementById('ticketsContainer');
+      container.innerHTML = selectedSeats.map((s, idx) => {
+        const qrCode = `CINE-2026-S1-${s.code}-${1000 + idx}`;
+        return `
+          <div class="ticket-card">
+            <div class="ticket-left">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span class="badge badge-crimson">E-BILLET VALIDE</span>
+                <span style="font-size:12.5px; color:var(--text-muted);">Code : ${qrCode}</span>
+              </div>
+              <h3 style="font-size:22px; margin-bottom:6px;">Dune : Deuxième Partie</h3>
+              <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+                📅 Mardi 08 Décembre 2026 • ⏰ 18:00 • 🏛️ Salle 1 — IMAX (VOSTFR)
+              </p>
+              <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:13.5px;">
+                <div><span style="color:var(--text-muted);">Siège</span><br><strong style="font-size:18px; color:var(--gold);">${s.code} (${s.type})</strong></div>
+                <div><span style="color:var(--text-muted);">Tarif</span><br><strong>${s.tariff}</strong></div>
+                <div><span style="color:var(--text-muted);">Prix payé</span><br><strong>${computeSeatPrice(s)} DH</strong></div>
+                <div><span style="color:var(--text-muted);">Titulaire</span><br><strong>Yacoub Benali</strong></div>
+              </div>
+            </div>
+            <div class="ticket-right">
+              <div class="qr-box">${renderQrSvg(qrCode, 118)}</div>
+              <span style="font-size:11px; color:var(--text-secondary);">À présenter au contrôle</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      setStep(3);
+    });
+
+    renderGrid();
+    renderSummary();
+  </script>
+</body>
+</html>

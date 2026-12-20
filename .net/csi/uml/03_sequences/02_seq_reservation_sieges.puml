@@ -1,0 +1,92 @@
+@startuml 02_seq_reservation_sieges
+title Diagramme de Séquence - Réservation de Sièges en Ligne, Paiement et Génération QR Code
+
+skinparam shadowing false
+autonumber
+
+actor "Client" as Client
+participant "Frontend React\n(BookingPage / SeatMap)" as React
+participant "ReservationsController\n(.NET API)" as Ctrl
+participant "ReservationService" as ResSvc
+participant "PaiementService" as PaySvc
+participant "BilletService\n(QRCoder)" as TicketSvc
+database "Base de Données\n(SQL)" as DB
+
+== Étape 1 : Consultation du plan de salle ==
+Client -> React : Choisit une séance
+React -> Ctrl : GET /api/seances/{seanceId}/plan-sieges
+Ctrl -> DB : Charger sièges salle + billets actifs (EnAttente/Confirmee)
+DB --> Ctrl : Liste sièges avec états (Libre, Verrouillé, Occupé)
+Ctrl --> React : 200 OK (PlanSiegesDto)
+React --> Client : Affiche la matrice interactive des sièges
+
+== Étape 2 : Sélection et Verrouillage Temporaire (10 min) ==
+Client -> React : Sélectionne 1..8 sièges + tarifs (+ code promo optionnel)
+React -> Ctrl : POST /api/reservations\n(Authorization: Bearer JWT)\n{ seanceId, siegesTarifs[], codePromo }
+activate Ctrl
+Ctrl -> ResSvc : CreerReservationTemporaireAsync(userId, dto)
+activate ResSvc
+
+ResSvc -> DB : BEGIN TRANSACTION
+ResSvc -> DB : Vérifier qu'aucun siège n'est déjà lié à un billet actif
+DB --> ResSvc : Résultat disponibilité
+
+alt Au moins un siège n'est plus libre (Conflit concurrence)
+  ResSvc -> DB : ROLLBACK
+  ResSvc --> Ctrl : ConflictException("Un ou plusieurs sièges déjà réservés")
+  Ctrl --> React : 409 Conflict
+  React --> Client : Alerte + rafraîchissement automatique du plan
+else Tous les sièges sont libres
+  opt Code promo fourni
+    ResSvc -> DB : Vérifier validité Promotion
+    DB --> ResSvc : Pourcentage réduction
+  end
+  ResSvc -> ResSvc : Calculer prix par siège et MontantTotal
+  ResSvc -> DB : INSERT Reservation (Statut=EnAttente, Expiration=Now+10m)
+  ResSvc -> DB : INSERT Billets (liaison sièges réservés)
+  ResSvc -> DB : COMMIT TRANSACTION
+  ResSvc --> Ctrl : ReservationDto { reservationId, montantTotal, dateExpiration }
+  deactivate ResSvc
+  Ctrl --> React : 201 Created
+  deactivate Ctrl
+  React --> Client : Affiche page Paiement + Compte à rebours (10:00)
+end
+
+== Étape 3 : Paiement et Génération des E-Billets ==
+Client -> React : Saisit infos carte et clique "Payer"
+React -> Ctrl : POST /api/reservations/{id}/payer { modePaiement, details }
+activate Ctrl
+Ctrl -> ResSvc : ConfirmerPaiementAsync(reservationId, dto)
+activate ResSvc
+
+ResSvc -> DB : Charger Reservation (vérifier Statut=EnAttente et Non Expirée)
+alt Réservation expirée (> 10 min)
+  ResSvc --> Ctrl : BadRequestException("Temps écoulé, veuillez recommencer")
+  Ctrl --> React : 400 Bad Request
+  React --> Client : Notification expiration
+else Réservation valide
+  ResSvc -> PaySvc : TraiterPaiementAsync(montant, details)
+  activate PaySvc
+  PaySvc --> ResSvc : ResultatPaiement (Reussi, refTransaction)
+  deactivate PaySvc
+
+  alt Paiement réussi
+    ResSvc -> DB : INSERT Paiement (Statut=Reussi)
+    ResSvc -> TicketSvc : GenererCodesQR(billets)
+    activate TicketSvc
+    TicketSvc --> ResSvc : Codes QR uniques signés
+    deactivate TicketSvc
+    ResSvc -> DB : UPDATE Reservation SET Statut=Confirmee\nUPDATE Billets SET CodeQR=...
+    ResSvc --> Ctrl : ConfirmationReservationDto { reference, billetsAvecQR[] }
+    deactivate ResSvc
+    Ctrl --> React : 200 OK
+    deactivate Ctrl
+    React --> Client : Affiche E-Billets (QR Code + bouton Télécharger PDF)
+  else Paiement refusé
+    ResSvc -> DB : INSERT Paiement (Statut=Echoue)
+    Ctrl --> React : 402 Payment Required
+    React --> Client : Message "Paiement refusé, réessayez avant expiration"
+  end
+end
+
+@enduml

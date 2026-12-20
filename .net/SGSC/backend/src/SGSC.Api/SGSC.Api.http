@@ -1,0 +1,23 @@
+@HostAddress = http://localhost:5150
+@HttpsHostAddress = https://localhost:7150
+
+### Health Check (SGSC.Api)
+GET {{HostAddress}}/api/health
+Accept: application/json
+
+### OpenAPI v1 Specification
+GET {{HostAddress}}/openapi/v1.json
+Accept: application/json
+
+### Authentification - Login (Placeholder Section 9)
+# POST {{HostAddress}}/api/auth/login
+# Content-Type: application/json
+#
+# {
+#   "email": "admin@sgsc-cinema.ma",
+#   "motDePasse": "Admin@1234"
+# }
+
+### Catalogue des Films (Placeholder Section 9)
+# GET {{HostAddress}}/api/films
+# Accept: application/json

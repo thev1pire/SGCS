@@ -1,0 +1,2 @@
+sujet : gestion d'une salle de cinema
+en va faire react flfrontend et .net fl backend

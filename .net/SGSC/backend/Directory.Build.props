@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <UseSharedCompilation Condition="'$(BuildingInsideVisualStudio)' != 'true'">false</UseSharedCompilation>
+    <BuildInParallel Condition="'$(BuildingInsideVisualStudio)' != 'true'">false</BuildInParallel>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,50 @@
+@startuml 03_etats_reservation
+title Diagramme d'États-Transitions - Cycle de Vie d'une Réservation
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  StartColor #16A34A
+  EndColor #DC2626
+}
+
+[*] --> EnAttente : Sélection des sièges\n[sièges disponibles & <= 8]
+
+state EnAttente {
+  EnAttente : entry / Verrouiller les sièges
+  EnAttente : entry / Définir DateExpiration = Now + 10 min
+  EnAttente : do / Attendre validation du paiement
+}
+
+EnAttente --> Expiree : Expiration délai (10 min)\n/ Libérer les sièges automatiquement
+EnAttente --> Annulee : Abandon explicite par le client\n/ Libérer les sièges
+EnAttente --> Confirmee : Paiement réussi\n/ Générer Billets + QR Codes
+
+state Confirmee {
+  Confirmee : entry / Enregistrer Paiement (Reussi)
+  Confirmee : entry / Rendre E-Billets téléchargeables
+}
+
+Confirmee --> Annulee : Demande d'annulation\n[Maintenant <= DebutSeance - 2h]\n/ Libérer sièges + Marquer remboursement
+Confirmee --> Annulee : Annulation de la séance par l'Admin\n/ Remboursement intégral
+Confirmee --> Terminee : Fin de la séance ou tous les billets scannés
+
+state Expiree {
+  Expiree : Sièges libérés
+}
+
+state Annulee {
+  Annulee : Sièges libérés
+  Annulee : QR Codes invalidés
+}
+
+state Terminee {
+  Terminee : Archivée dans l'historique
+}
+
+Expiree --> [*]
+Annulee --> [*]
+Terminee --> [*]
+
+@enduml

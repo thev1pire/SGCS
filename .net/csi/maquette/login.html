@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinéVision — Connexion & Inscription (JWT)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-logo">🎬</div>
+      Ciné<span>Vision</span>
+    </a>
+    <a href="index.html" class="btn btn-secondary btn-sm">← Retour à l'accueil</a>
+  </header>
+
+  <main class="container" style="max-width:980px;">
+    <div class="card" style="padding:0; overflow:hidden; display:grid; grid-template-columns: 1fr 1.15fr;">
+      <!-- Panneau Visuel Gauche -->
+      <div style="padding:38px; background:radial-gradient(circle at top right, rgba(229,9,20,0.35), transparent 60%), linear-gradient(160deg, #131826, #090b10); display:flex; flex-direction:column; justify-content:space-between; border-right:1px solid var(--border);">
+        <div>
+          <span class="badge badge-gold">Authentification JWT + RBAC</span>
+          <h1 style="font-size:28px; margin:16px 0 12px;">Bienvenue chez CinéVision</h1>
+          <p style="color:var(--text-secondary); font-size:14px;">
+            Connectez-vous pour réserver vos sièges en temps réel, télécharger vos E-Billets QR Code,
+            ou accéder aux espaces professionnels Caissier et Administrateur.
+          </p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:12px; padding:16px; margin-top:26px;">
+          <div style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:10px; text-transform:uppercase;">
+            Accès rapide démo (selon rôle JWT)
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <a href="reservation.html" class="btn btn-secondary btn-sm" style="justify-content:space-between;">
+              <span>👤 Client (Réservation & Billets)</span><span class="badge badge-emerald">Client</span>
+            </a>
+            <a href="caissier.html" class="btn btn-secondary btn-sm" style="justify-content:space-between;">
+              <span>🧾 Caissier (Guichet & Scanner QR)</span><span class="badge badge-amber">Caissier</span>
+            </a>
+            <a href="admin.html" class="btn btn-secondary btn-sm" style="justify-content:space-between;">
+              <span>⚙️ Administrateur (Back-Office)</span><span class="badge badge-crimson">Admin</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulaires Droite -->
+      <div style="padding:36px;">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin">Connexion</button>
+          <button class="tab-btn" id="tabRegister">Créer un compte Client</button>
+        </div>
+
+        <!-- Formulaire Connexion -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Adresse Email</label>
+            <input type="email" class="input" value="client@cinevision.ma" required />
+          </div>
+          <div class="form-group">
+            <label>Mot de passe</label>
+            <input type="password" class="input" value="••••••••••" required />
+          </div>
+          <div class="form-group">
+            <label>Simuler la redirection par rôle (Démo Maquette)</label>
+            <select id="demoRole" class="select">
+              <option value="mes-billets.html">Rôle : Client → Espace Mes Billets</option>
+              <option value="caissier.html">Rôle : Caissier → Interface Guichet & Scanner</option>
+              <option value="admin.html">Rôle : Administrateur → Dashboard Back-Office</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">
+            🔐 Se connecter (POST /api/auth/login)
+          </button>
+        </form>
+
+        <!-- Formulaire Inscription -->
+        <form id="registerForm" style="display:none;">
+          <div class="grid-2" style="gap:12px;">
+            <div class="form-group">
+              <label>Nom</label>
+              <input type="text" class="input" placeholder="Ex: Benali" required />
+            </div>
+            <div class="form-group">
+              <label>Prénom</label>
+              <input type="text" class="input" placeholder="Ex: Yacoub" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Adresse Email</label>
+            <input type="email" class="input" placeholder="yacoub@email.com" required />
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" class="input" placeholder="+212 6 00 00 00 00" />
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="form-group">
+              <label>Mot de passe</label>
+              <input type="password" class="input" placeholder="Min 8 caractères" required />
+            </div>
+            <div class="form-group">
+              <label>Confirmer</label>
+              <input type="password" class="input" placeholder="Confirmer" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+            ✨ Créer mon compte (POST /api/auth/register)
+          </button>
+          <div id="regSuccess" class="alert alert-emerald" style="display:none; margin-top:12px;">
+            ✓ Compte créé avec succès ! Jeton JWT généré.
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="mockup-nav.js"></script>
+  <script>
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    function showTab(mode) {
+      const isReg = mode === 'register';
+      tabLogin.classList.toggle('active', !isReg);
+      tabRegister.classList.toggle('active', isReg);
+      loginForm.style.display = isReg ? 'none' : 'block';
+      registerForm.style.display = isReg ? 'block' : 'none';
+    }
+
+    tabLogin.addEventListener('click', () => showTab('login'));
+    tabRegister.addEventListener('click', () => showTab('register'));
+
+    if (new URLSearchParams(window.location.search).get('tab') === 'register') {
+      showTab('register');
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.location.href = document.getElementById('demoRole').value;
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('regSuccess').style.display = 'flex';
+    });
+  </script>
+</body>
+</html>

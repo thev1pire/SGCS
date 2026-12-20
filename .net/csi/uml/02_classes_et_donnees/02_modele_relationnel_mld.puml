@@ -1,0 +1,167 @@
+@startuml 02_modele_relationnel_mld
+title Modèle Logique de Données (MLD / ERD) - Base de Données Relationnelle (.NET EF Core)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  HeaderBackgroundColor #DBEAFE
+}
+
+entity "UTILISATEURS" as UTILISATEURS {
+  * Id : INT <<PK>>
+  --
+  * Nom : VARCHAR(100)
+  * Prenom : VARCHAR(100)
+  * Email : VARCHAR(150) <<UQ>>
+  * MotDePasseHash : VARCHAR(255)
+    Telephone : VARCHAR(20)
+  * Role : VARCHAR(20)
+  * EstActif : BOOLEAN
+  * DateCreation : TIMESTAMP
+}
+
+entity "GENRES" as GENRES {
+  * Id : INT <<PK>>
+  --
+  * Nom : VARCHAR(60) <<UQ>>
+}
+
+entity "FILMS" as FILMS {
+  * Id : INT <<PK>>
+  --
+  * Titre : VARCHAR(200)
+    Synopsis : TEXT
+  * DureeMinutes : INT
+  * DateSortie : DATE
+    Realisateur : VARCHAR(150)
+    Acteurs : TEXT
+    AfficheUrl : VARCHAR(500)
+    BandeAnnonceUrl : VARCHAR(500)
+    ClassificationAge : VARCHAR(10)
+  * Statut : VARCHAR(20)
+  * EstActif : BOOLEAN
+}
+
+entity "FILM_GENRES" as FILM_GENRES {
+  * FilmId : INT <<PK, FK>>
+  * GenreId : INT <<PK, FK>>
+}
+
+entity "SALLES" as SALLES {
+  * Id : INT <<PK>>
+  --
+  * Nom : VARCHAR(100) <<UQ>>
+  * Capacite : INT
+  * NombreRangees : INT
+  * SiegesParRangee : INT
+  * TypeProjection : VARCHAR(30)
+  * EstActive : BOOLEAN
+}
+
+entity "SIEGES" as SIEGES {
+  * Id : INT <<PK>>
+  --
+  * SalleId : INT <<FK, UQ1>>
+  * Rangee : VARCHAR(5) <<UQ1>>
+  * Numero : INT <<UQ1>>
+  * TypeSiege : VARCHAR(20)
+  * SupplementPrix : DECIMAL(10,2)
+  * EstActif : BOOLEAN
+}
+
+entity "SEANCES" as SEANCES {
+  * Id : INT <<PK>>
+  --
+  * FilmId : INT <<FK>>
+  * SalleId : INT <<FK>>
+  * DateHeureDebut : TIMESTAMP
+  * DateHeureFin : TIMESTAMP
+  * Langue : VARCHAR(15)
+  * Format : VARCHAR(15)
+  * PrixBase : DECIMAL(10,2)
+  * Statut : VARCHAR(20)
+}
+
+entity "PROMOTIONS" as PROMOTIONS {
+  * Id : INT <<PK>>
+  --
+  * Code : VARCHAR(30) <<UQ>>
+  * PourcentageReduction : DECIMAL(5,2)
+  * DateDebut : TIMESTAMP
+  * DateFin : TIMESTAMP
+  * EstActive : BOOLEAN
+}
+
+entity "RESERVATIONS" as RESERVATIONS {
+  * Id : INT <<PK>>
+  --
+  * Reference : VARCHAR(40) <<UQ>>
+    UtilisateurId : INT <<FK>>
+  * SeanceId : INT <<FK>>
+    PromotionId : INT <<FK>>
+  * DateReservation : TIMESTAMP
+    DateExpiration : TIMESTAMP
+  * MontantTotal : DECIMAL(10,2)
+  * Statut : VARCHAR(20)
+  * Canal : VARCHAR(20)
+}
+
+entity "BILLETS" as BILLETS {
+  * Id : INT <<PK>>
+  --
+  * ReservationId : INT <<FK>>
+  * SiegeId : INT <<FK>>
+  * SeanceId : INT <<FK>>
+  * CodeQR : VARCHAR(120) <<UQ>>
+  * CategorieTarif : VARCHAR(20)
+  * PrixFinal : DECIMAL(10,2)
+  * EstUtilise : BOOLEAN
+    DateValidation : TIMESTAMP
+}
+
+entity "PAIEMENTS" as PAIEMENTS {
+  * Id : INT <<PK>>
+  --
+  * ReservationId : INT <<FK, UQ>>
+  * Montant : DECIMAL(10,2)
+  * ModePaiement : VARCHAR(30)
+  * Statut : VARCHAR(20)
+  * ReferenceTransaction : VARCHAR(100)
+  * DatePaiement : TIMESTAMP
+}
+
+entity "AVIS" as AVIS {
+  * Id : INT <<PK>>
+  --
+  * UtilisateurId : INT <<FK, UQ2>>
+  * FilmId : INT <<FK, UQ2>>
+  * Note : INT
+    Commentaire : TEXT
+  * DateAvis : TIMESTAMP
+}
+
+' Relations (Crow's Foot)
+FILMS ||--o{ FILM_GENRES
+GENRES ||--o{ FILM_GENRES
+SALLES ||--|{ SIEGES
+FILMS ||--o{ SEANCES
+SALLES ||--o{ SEANCES
+UTILISATEURS |o--o{ RESERVATIONS
+SEANCES ||--o{ RESERVATIONS
+PROMOTIONS |o--o{ RESERVATIONS
+RESERVATIONS ||--|{ BILLETS
+SIEGES ||--o{ BILLETS
+SEANCES ||--o{ BILLETS
+RESERVATIONS ||--o| PAIEMENTS
+UTILISATEURS ||--o{ AVIS
+FILMS ||--o{ AVIS
+
+note bottom of BILLETS
+  Index unique filtré sur (SeanceId, SiegeId)
+  pour les réservations actives (EnAttente / Confirmee)
+  => Garantie anti-double réservation au niveau SGBD.
+end note
+
+@enduml

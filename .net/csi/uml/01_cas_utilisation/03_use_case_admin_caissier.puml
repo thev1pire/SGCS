@@ -1,0 +1,68 @@
+@startuml 03_use_case_admin_caissier
+title Diagramme de Cas d'Utilisation Détaillé - Back-Office Administrateur & Guichet Caissier
+left to right direction
+
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FEFCE8
+  BorderColor #B45309
+  ArrowColor #92400E
+}
+
+actor "Caissier" as Caissier
+actor "Administrateur" as Admin
+actor "Cloudinary\n(Stockage Affiches)" as Cloud <<Système Externe>>
+
+rectangle "Module Exploitation & Administration" {
+
+  package "Espace Caissier (Guichet)" {
+    usecase "Vendre des billets sur place" as UC_POS
+    usecase "Encaisser paiement\n(Espèces / TPE)" as UC_Cash
+    usecase "Imprimer / Remettre le billet" as UC_Print
+    usecase "Scanner QR Code à l'entrée" as UC_Scan
+    usecase "Saisir code billet manuellement" as UC_ManualCode
+    usecase "Valider l'accès en salle" as UC_Validate
+    usecase "Suivre le remplissage\ndes séances du jour" as UC_Occupancy
+  }
+
+  package "Espace Administrateur" {
+    usecase "Ajouter / Modifier / Archiver\nun film" as UC_Films
+    usecase "Uploader l'affiche du film" as UC_Upload
+    usecase "Gérer les genres" as UC_Genres
+    usecase "Créer / Modifier une salle" as UC_Rooms
+    usecase "Configurer la grille des sièges\n(Standard, VIP, PMR, HS)" as UC_SeatsCfg
+    usecase "Planifier / Annuler une séance" as UC_Showtimes
+    usecase "Contrôler les conflits horaires\n(+20 min nettoyage)" as UC_Conflict
+    usecase "Gérer les codes promotionnels" as UC_Promos
+    usecase "Créer un compte Caissier" as UC_CreateCashier
+    usecase "Activer / Désactiver un compte" as UC_ToggleUser
+    usecase "Consulter KPIs & Graphiques\n(Recettes, Top Films, Occupation)" as UC_Stats
+  }
+}
+
+' Liens Caissier
+Caissier --> UC_POS
+Caissier --> UC_Scan
+Caissier --> UC_Occupancy
+UC_POS ..> UC_Cash : <<include>>
+UC_POS ..> UC_Print : <<include>>
+UC_ManualCode ..> UC_Scan : <<extend>>
+UC_Scan ..> UC_Validate : <<include>>
+
+' Liens Admin
+Admin --> UC_Films
+Admin --> UC_Genres
+Admin --> UC_Rooms
+Admin --> UC_Showtimes
+Admin --> UC_Promos
+Admin --> UC_CreateCashier
+Admin --> UC_ToggleUser
+Admin --> UC_Stats
+
+UC_Films ..> UC_Upload : <<include>>
+UC_Upload --> Cloud
+UC_Rooms ..> UC_SeatsCfg : <<include>>
+UC_Showtimes ..> UC_Conflict : <<include>>
+
+@enduml

@@ -1,0 +1,65 @@
+@startuml 02_diagramme_deploiement
+title Diagramme de Déploiement - Architecture d'Hébergement Cloud (React + .NET)
+
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+}
+
+node "Poste Utilisateur\n(PC / Tablette / Smartphone)" as UserDevice {
+  node "Navigateur Web\n(Chrome, Edge, Safari, Firefox)" as Browser {
+    artifact "Application React SPA\n(HTML5 / CSS3 / JS Bundle)" as ReactApp
+  }
+}
+
+node "Poste Guichet Cinéma\n(PC Caisse + Douchette/Caméra QR)" as PosDevice {
+  node "Navigateur Web Caisse" as PosBrowser {
+    artifact "Interface Caissier React\n(Vente POS + Scanner QR)" as PosApp
+  }
+}
+
+cloud "Hébergement Frontend\n(Vercel / Netlify - CDN HTTPS)" as FrontendCloud {
+  node "Serveur Statique / Edge CDN" as CDN {
+    artifact "Build Vite Production\n(dist/)" as DistFiles
+  }
+}
+
+cloud "Hébergement Backend\n(Render / Railway / MonsterASP.NET)" as BackendCloud {
+  node "Conteneur Docker (Linux)" as DockerNode {
+    node "Runtime .NET 8 (Kestrel)" as Kestrel {
+      artifact "CinemaApi.dll\n(ASP.NET Core Web API)" as ApiDll
+      artifact "ReservationExpirationService\n(Worker)" as Worker
+    }
+  }
+}
+
+cloud "Hébergement Base de Données\n(Neon / Supabase / Azure SQL)" as DbCloud {
+  database "Serveur SGBD Managé\n(PostgreSQL / SQL Server)" as ManagedDB {
+    artifact "Schema CinemaDB\n(Tables, Index, Contraintes)" as SchemaDB
+  }
+}
+
+cloud "Services Externes Cloud" as ExtCloud {
+  node "Cloudinary CDN" as CloudinaryNode {
+    artifact "Affiches de Films\n(Images optimisées)" as Posters
+  }
+  node "Passerelle Paiement (Test)" as PayNode {
+    artifact "API Paiement / Stripe Test" as PayApi
+  }
+}
+
+' Connexions réseau et protocoles
+Browser --> CDN : HTTPS (Téléchargement SPA)
+PosBrowser --> CDN : HTTPS (Téléchargement SPA)
+
+Browser --> Kestrel : HTTPS / REST JSON\n(Authorization: Bearer JWT)
+PosBrowser --> Kestrel : HTTPS / REST JSON\n(Authorization: Bearer JWT)
+
+Browser --> CloudinaryNode : HTTPS (Affichage images)
+
+Kestrel --> ManagedDB : TCP / TLS (SSL)\n(EF Core Connection String)
+Kestrel --> CloudinaryNode : HTTPS REST (Upload affiches)
+Kestrel --> PayNode : HTTPS REST (Validation paiement)
+
+@enduml

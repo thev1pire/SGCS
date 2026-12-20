@@ -1,0 +1,48 @@
+@startuml 03_seq_planification_seance
+title Diagramme de Séquence - Planification d'une Séance (Détection de Chevauchement Horaire)
+
+skinparam shadowing false
+autonumber
+
+actor "Administrateur" as Admin
+participant "Frontend React\n(ManageShowtimesPage)" as React
+participant "SeancesController\n[Authorize(Roles='Admin')]" as Ctrl
+participant "SeanceService" as Svc
+database "Base de Données\n(Films, Salles, Seances)" as DB
+
+Admin -> React : Remplit le formulaire séance\n(Film, Salle, DateHeureDebut, Langue, Format, PrixBase)
+React -> Ctrl : POST /api/seances (JWT Admin)
+activate Ctrl
+
+Ctrl -> Svc : PlanifierSeanceAsync(createSeanceDto)
+activate Svc
+
+Svc -> DB : Récupérer Film (DureeMinutes, EstActif) et Salle (EstActive)
+DB --> Svc : Film et Salle
+
+alt Film ou Salle inexistant/inactif
+  Svc --> Ctrl : NotFoundException("Film ou Salle invalide")
+  Ctrl --> React : 404 Not Found
+  React --> Admin : Affiche erreur
+else Film et Salle valides
+  Svc -> Svc : HeureFin = DateHeureDebut + Film.DureeMinutes + 20 min\n(Règle RG-05 : marge nettoyage)
+
+  Svc -> DB : SELECT * FROM Seances\nWHERE SalleId = @salleId AND Statut != 'Annulee'\nAND DateHeureDebut < @heureFin\nAND DateHeureFin > @dateHeureDebut
+  DB --> Svc : Séances en conflit (liste)
+
+  alt Conflit détecté (liste non vide)
+    Svc --> Ctrl : ConflictException("Salle déjà occupée sur ce créneau")
+    Ctrl --> React : 409 Conflict (détails du créneau occupé)
+    React --> Admin : Affiche alerte rouge avec la séance en conflit
+  else Aucun chevauchement
+    Svc -> DB : INSERT INTO Seances (FilmId, SalleId, Debut, Fin, ...)
+    DB --> Svc : Nouvelle Seance (Id)
+    Svc --> Ctrl : SeanceDto
+    deactivate Svc
+    Ctrl --> React : 201 Created (SeanceDto)
+    deactivate Ctrl
+    React --> Admin : Notification succès + mise à jour du planning
+  end
+end
+
+@enduml

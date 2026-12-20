@@ -1,0 +1,121 @@
+@startuml 01_use_case_global
+title Diagramme de Cas d'Utilisation Global - Système de Gestion d'une Salle de Cinéma
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  ArrowColor #334155
+  FontSize 12
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  FontStyle bold
+}
+
+actor "Visiteur" as Visiteur
+actor "Client" as Client
+actor "Caissier" as Caissier
+actor "Administrateur" as Admin
+actor "Passerelle de\nPaiement" as PayGateway <<Système Externe>>
+
+' Héritage entre Visiteur et Client
+Visiteur <|-- Client
+
+rectangle "Système de Gestion de Cinéma (React + .NET)" {
+
+  package "Catalogue & Consultation" {
+    usecase "UC01 - Consulter les films\n(À l'affiche / Prochainement)" as UC01
+    usecase "UC02 - Rechercher et filtrer\nles films" as UC02
+    usecase "UC03 - Consulter la fiche film\net les horaires des séances" as UC03
+  }
+
+  package "Authentification & Compte" {
+    usecase "UC04 - S'inscrire" as UC04
+    usecase "UC05 - S'authentifier (JWT)" as UC05
+    usecase "UC06 - Gérer son profil" as UC06
+  }
+
+  package "Réservation & Billetterie Client" {
+    usecase "UC07 - Réserver des places\nen ligne" as UC07
+    usecase "UC08 - Choisir les sièges\nsur le plan interactif" as UC08
+    usecase "UC09 - Effectuer le paiement" as UC09
+    usecase "UC10 - Appliquer un code promo" as UC10
+    usecase "UC11 - Consulter / Télécharger\nses E-Billets (QR Code / PDF)" as UC11
+    usecase "UC12 - Annuler une réservation" as UC12
+    usecase "UC13 - Noter et commenter\nun film" as UC13
+  }
+
+  package "Exploitation Guichet (Caisse)" {
+    usecase "UC14 - Vendre un billet\nau guichet" as UC14
+    usecase "UC15 - Scanner / Valider\nun billet (QR Code)" as UC15
+    usecase "UC16 - Consulter le remplissage\ndes salles en temps réel" as UC16
+  }
+
+  package "Administration (Back-Office)" {
+    usecase "UC17 - Gérer les films\net les genres" as UC17
+    usecase "UC18 - Gérer les salles\net plans de sièges" as UC18
+    usecase "UC19 - Planifier et gérer\nles séances" as UC19
+    usecase "UC20 - Vérifier absence de\nchevauchement horaire" as UC20
+    usecase "UC21 - Gérer les tarifs\net promotions" as UC21
+    usecase "UC22 - Gérer les utilisateurs\net comptes caissiers" as UC22
+    usecase "UC23 - Consulter le tableau de bord\net les statistiques" as UC23
+  }
+}
+
+' Liens Visiteur
+Visiteur --> UC01
+Visiteur --> UC02
+Visiteur --> UC03
+Visiteur --> UC04
+Visiteur --> UC05
+
+' Liens Client
+Client --> UC06
+Client --> UC07
+Client --> UC11
+Client --> UC12
+Client --> UC13
+
+' Relations include / extend Réservation
+UC07 ..> UC05 : <<include>>
+UC07 ..> UC08 : <<include>>
+UC07 ..> UC09 : <<include>>
+UC10 ..> UC07 : <<extend>>
+UC11 ..> UC05 : <<include>>
+UC12 ..> UC05 : <<include>>
+UC06 ..> UC05 : <<include>>
+UC13 ..> UC05 : <<include>>
+
+' Liens Caissier
+Caissier --> UC05
+Caissier --> UC14
+Caissier --> UC15
+Caissier --> UC16
+UC14 ..> UC08 : <<include>>
+UC14 ..> UC09 : <<include>>
+UC14 ..> UC05 : <<include>>
+UC15 ..> UC05 : <<include>>
+
+' Liens Administrateur
+Admin --> UC05
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC21
+Admin --> UC22
+Admin --> UC23
+UC19 ..> UC20 : <<include>>
+UC17 ..> UC05 : <<include>>
+UC18 ..> UC05 : <<include>>
+UC19 ..> UC05 : <<include>>
+UC23 ..> UC05 : <<include>>
+
+' Lien Système Externe
+UC09 --> PayGateway
+
+@enduml

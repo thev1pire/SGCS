@@ -1,0 +1,90 @@
+@startuml 01_diagramme_composants
+title Diagramme de Composants - Système de Gestion d'une Salle de Cinéma (React + .NET)
+
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+}
+
+package "Client Web (React SPA)" {
+  [Module Public & Catalogue] as CompPub
+  [Module Réservation & Plan de Salle] as CompBook
+  [Module Espace Client & E-Billets] as CompClient
+  [Module Guichet & Scanner QR] as CompCashier
+  [Module Back-Office & Dashboard] as CompAdmin
+  [Client HTTP Axios & Auth JWT] as CompAxios
+
+  CompPub --> CompAxios
+  CompBook --> CompAxios
+  CompClient --> CompAxios
+  CompCashier --> CompAxios
+  CompAdmin --> CompAxios
+}
+
+interface "REST API (HTTPS / JSON)" as IRest
+interface "WebSocket / SignalR\n(Option Temps Réel)" as ISignalR
+
+CompAxios -( IRest
+CompBook -( ISignalR
+
+package "Serveur Backend (ASP.NET Core Web API)" {
+  [API Controllers & JWT Middleware] as CompCtrl
+  [Service Authentification & RBAC] as CompAuth
+  [Service Catalogue & Salles] as CompCatalog
+  [Service Planification Séances] as CompShowtime
+  [Service Réservation & Paiement] as CompRes
+  [Service Billetterie (QR / PDF)] as CompTicket
+  [Service Statistiques & Dashboard] as CompStats
+  [Job Expiration Réservations\n(BackgroundService)] as CompJob
+  [Hub SignalR Sièges] as CompHub
+  [Couche Accès Données\n(Entity Framework Core)] as CompEF
+
+  IRest -- CompCtrl
+  ISignalR -- CompHub
+
+  CompCtrl --> CompAuth
+  CompCtrl --> CompCatalog
+  CompCtrl --> CompShowtime
+  CompCtrl --> CompRes
+  CompCtrl --> CompTicket
+  CompCtrl --> CompStats
+
+  CompRes --> CompTicket
+  CompRes --> CompHub
+
+  CompAuth --> CompEF
+  CompCatalog --> CompEF
+  CompShowtime --> CompEF
+  CompRes --> CompEF
+  CompTicket --> CompEF
+  CompStats --> CompEF
+  CompJob --> CompEF
+}
+
+interface "SQL / Npgsql / SqlClient" as IDB
+interface "API Paiement" as IPay
+interface "API Stockage Médias" as ICloud
+interface "Lib QRCoder / QuestPDF" as ILib
+
+CompEF -( IDB
+CompRes -( IPay
+CompCatalog -( ICloud
+CompTicket -( ILib
+
+database "Base de Données\n(PostgreSQL / SQL Server)" as DB
+component "Passerelle de Paiement\n(Simulée / Stripe Test)" as ExtPay
+component "Cloudinary\n(Stockage Affiches)" as ExtCloud
+component "Moteur PDF & QR\n(QuestPDF + QRCoder)" as LibPDF
+
+IDB -- DB
+IPay -- ExtPay
+ICloud -- ExtCloud
+ILib -- LibPDF
+
+@enduml

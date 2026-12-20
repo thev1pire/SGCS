@@ -1,0 +1,60 @@
+@startuml 02_activite_gestion_seances_vente
+title Diagramme d'Activité - Cycle Complet d'Exploitation (Programmation -> Vente -> Contrôle d'Entrée)
+
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #0F766E
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+}
+
+|Administrateur|
+start
+:Créer / Mettre à jour les Films\net les Salles (plans de sièges);
+:Saisir une nouvelle séance\n(Film, Salle, Début, Langue, Format, Prix);
+
+|Système (.NET API)|
+:Calculer HeureFin = Debut + DureeFilm + 20 min;
+if (Chevauchement détecté dans la salle ?) then (Oui)
+  |Administrateur|
+  :Recevoir alerte de conflit\net ajuster l'horaire ou la salle;
+  detach
+else (Non)
+  |Système (.NET API)|
+  :Enregistrer la séance (Statut = Programmee);
+  :Publier la séance sur le portail web\net le terminal guichet;
+endif
+
+fork
+  |Client (En ligne)|
+  :Réserver des sièges en ligne\net obtenir E-Billet (QR Code);
+fork again
+  |Caissier (Guichet)|
+  :Sélectionner séance & sièges\npour un spectateur sur place;
+  :Encaisser (Espèces / TPE)\net remettre le billet imprimé;
+end fork
+
+|Caissier (Contrôle Entrée)|
+:Accueil du spectateur avant la séance;
+:Scanner le QR Code du billet;
+
+|Système (.NET API)|
+:Vérifier existence du billet,\nstatut réservation et validité séance;
+if (Billet valide et non utilisé ?) then (Oui)
+  :Marquer Billet.EstUtilise = true\net enregistrer DateValidation;
+  |Caissier (Contrôle Entrée)|
+  :Afficher "ACCÈS AUTORISÉ"\n(Film, Salle, Siège);
+else (Non)
+  |Caissier (Contrôle Entrée)|
+  :Afficher "ACCÈS REFUSÉ"\n(Déjà scanné / Annulé / Mauvaise séance);
+endif
+
+|Système (.NET API)|
+:Mettre à jour les statistiques\n(Recettes, Taux de remplissage);
+
+|Administrateur|
+:Consulter le tableau de bord analytique;
+stop
+
+@enduml

@@ -1,0 +1,86 @@
+@startuml 01_diagramme_navigation_interfaces
+title Diagramme de Navigation des Interfaces (Cinématique des Écrans React)
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  FontSize 11
+}
+
+[*] --> Accueil : Ouverture de l'application
+
+state "Espace Public (Routes Ouvertes)" as ZonePublic #EFF6FF {
+  state "Page d'Accueil\n(/)" as Accueil
+  state "Catalogue Films & Filtres\n(/films)" as Catalogue
+  state "Fiche Détail Film & Séances\n(/films/:id)" as DetailFilm
+  state "Connexion\n(/login)" as Login
+  state "Inscription\n(/register)" as Register
+
+  Accueil --> Catalogue : "Voir tous les films"
+  Accueil --> DetailFilm : Clic affiche film
+  Catalogue --> DetailFilm : Clic carte film
+  Accueil --> Login : Bouton Connexion
+  Login --> Register : Créer un compte
+  Register --> Login : Déjà inscrit
+}
+
+state "Espace Client [ProtectedRoute: Client]" as ZoneClient #F0FDF4 {
+  state "Choix des Sièges (Plan Interactif)\n(/reservation/:seanceId)" as PlanSalle
+  state "Paiement & Récapitulatif\n(/checkout/:reservationId)" as Checkout
+  state "Confirmation & E-Billet QR\n(/confirmation/:reservationId)" as Confirmation
+  state "Mes Réservations & Billets PDF\n(/mes-billets)" as MesBillets
+  state "Mon Profil\n(/profil)" as Profil
+
+  PlanSalle --> Checkout : Valider sièges (verrou 10 min)
+  Checkout --> Confirmation : Paiement réussi
+  Checkout --> PlanSalle : Retour / Expiration
+  Confirmation --> MesBillets : Voir mes billets
+  MesBillets --> Profil : Menu utilisateur
+}
+
+state "Espace Caissier [ProtectedRoute: Caissier]" as ZoneCaissier #FEFCE8 {
+  state "Terminal Vente Guichet (POS)\n(/caissier/guichet)" as Guichet
+  state "Scanner & Contrôle QR Code\n(/caissier/scanner)" as Scanner
+  state "Suivi Remplissage Séances\n(/caissier/seances)" as Remplissage
+
+  Guichet --> Scanner : Menu Caissier
+  Scanner --> Guichet : Retour Guichet
+  Guichet --> Remplissage : Menu Caissier
+  Remplissage --> Guichet : Retour Guichet
+}
+
+state "Back-Office Admin [ProtectedRoute: Admin]" as ZoneAdmin #FEF2F2 {
+  state "Dashboard KPIs & Graphiques\n(/admin/dashboard)" as Dashboard
+  state "Gestion Films & Genres\n(/admin/films)" as AdminFilms
+  state "Gestion Salles & Plans Sièges\n(/admin/salles)" as AdminSalles
+  state "Planning des Séances\n(/admin/seances)" as AdminSeances
+  state "Gestion Tarifs & Promos\n(/admin/promotions)" as AdminPromos
+  state "Gestion Utilisateurs & Caissiers\n(/admin/utilisateurs)" as AdminUsers
+
+  Dashboard --> AdminFilms : Menu Admin
+  Dashboard --> AdminSalles : Menu Admin
+  Dashboard --> AdminSeances : Menu Admin
+  Dashboard --> AdminPromos : Menu Admin
+  Dashboard --> AdminUsers : Menu Admin
+  AdminFilms --> Dashboard
+  AdminSalles --> Dashboard
+  AdminSeances --> Dashboard
+  AdminPromos --> Dashboard
+  AdminUsers --> Dashboard
+}
+
+' Transitions inter-zones selon authentification & rôle
+DetailFilm --> PlanSalle : Clic créneau séance\n[Client connecté]
+DetailFilm --> Login : Clic créneau séance\n[Non connecté]
+
+Login --> Accueil : Succès [Role = Client]
+Login --> Guichet : Succès [Role = Caissier]
+Login --> Dashboard : Succès [Role = Admin]
+
+Accueil --> MesBillets : Menu [Client connecté]
+ZoneClient --> Accueil : Déconnexion
+ZoneCaissier --> Login : Déconnexion
+ZoneAdmin --> Login : Déconnexion
+
+@enduml
