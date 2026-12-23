@@ -1,5 +1,6 @@
 @HostAddress = http://localhost:5150
 @HttpsHostAddress = https://localhost:7150
+@Token = REPLACE_WITH_JWT_TOKEN
 
 ### Health Check (SGSC.Api)
 GET {{HostAddress}}/api/health
@@ -9,15 +10,75 @@ Accept: application/json
 GET {{HostAddress}}/openapi/v1.json
 Accept: application/json
 
-### Authentification - Login (Placeholder Section 9)
-# POST {{HostAddress}}/api/auth/login
-# Content-Type: application/json
-#
-# {
-#   "email": "admin@sgsc-cinema.ma",
-#   "motDePasse": "Admin@1234"
-# }
+### Authentification - Login Client (Accès site web client)
+POST {{HostAddress}}/api/auth/login
+Content-Type: application/json
 
-### Catalogue des Films (Placeholder Section 9)
-# GET {{HostAddress}}/api/films
-# Accept: application/json
+{
+  "email": "client@example.com",
+  "motDePasse": "Client@1234"
+}
+
+### Authentification - Login Caissier (Accès /caissier/guichet)
+POST {{HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "guichet@example.com",
+  "motDePasse": "Caissier@1234"
+}
+
+### Authentification - Login Admin (Accès exclusif /admin)
+POST {{HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "motDePasse": "Admin@1234"
+}
+
+### Authentification - Inscription avec choix de rôle (Client | Caissier | Admin)
+POST {{HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nom": "Bennani",
+  "prenom": "Sara",
+  "email": "sara.bennani@example.com",
+  "telephone": "+212 6 11 22 33 44",
+  "motDePasse": "Password@1234",
+  "confirmationMotDePasse": "Password@1234",
+  "role": "Client"
+}
+
+### Rafraîchir la session via le cookie HttpOnly (sgsc_refresh_token)
+POST {{HostAddress}}/api/auth/refresh
+
+### Déconnexion (révoque le refresh token et supprime les cookies HttpOnly)
+POST {{HostAddress}}/api/auth/logout
+Accept: application/json
+
+### Profil utilisateur connecté
+GET {{HostAddress}}/api/auth/me
+Authorization: Bearer {{Token}}
+Accept: application/json
+
+### Permissions & redirection par rôle
+GET {{HostAddress}}/api/auth/permissions
+Authorization: Bearer {{Token}}
+Accept: application/json
+
+### Contrôle d'accès - Espace Client (Client uniquement)
+GET {{HostAddress}}/api/access/client
+Authorization: Bearer {{Token}}
+Accept: application/json
+
+### Contrôle d'accès - Espace Caisse (Caissier uniquement)
+GET {{HostAddress}}/api/access/caissier
+Authorization: Bearer {{Token}}
+Accept: application/json
+
+### Contrôle d'accès - Admin Dashboard (Admin uniquement)
+GET {{HostAddress}}/api/access/admin
+Authorization: Bearer {{Token}}
+Accept: application/json

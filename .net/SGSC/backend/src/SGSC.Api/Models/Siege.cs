@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using SGSC.Api.Models.Enums;
 
 namespace SGSC.Api.Models;
@@ -22,4 +23,10 @@ public class Siege : BaseEntity
     public Salle? Salle { get; set; }
 
     public ICollection<Billet> Billets { get; set; } = new List<Billet>();
+
+    [NotMapped]
+    public string Code => $"{Rangee}{Numero}";
+
+    [NotMapped]
+    public EtatSiegeSeance Etat { get; set; } = EtatSiegeSeance.Libre;
 }

@@ -17,4 +17,10 @@ public class Promotion : BaseEntity
     public bool EstActive { get; set; } = true;
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+
+    public bool EstValide(DateTime? dateReferenceUtc = null)
+    {
+        var refDate = dateReferenceUtc ?? DateTime.UtcNow;
+        return EstActive && refDate >= DateDebut && refDate <= DateFin;
+    }
 }

@@ -228,6 +228,26 @@ export interface LoginPayload {
   motDePasse: string;
 }
 
+export interface RegisterPayload {
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string;
+  motDePasse: string;
+  confirmationMotDePasse: string;
+  role: RoleUtilisateur;
+}
+
+export interface UserPermissions {
+  utilisateurId: number;
+  email: string;
+  role: RoleUtilisateur;
+  canAccessWebSite: boolean;
+  canAccessEspaceCaisse: boolean;
+  canAccessAdminDashboard: boolean;
+  defaultRedirectPath: string;
+}
+
 export interface AuthResponse {
   token: string;
   refreshToken?: string;

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using SGSC.Api.DTOs.Common;
+using SGSC.Api.Exceptions;
 
 namespace SGSC.Api.Middlewares;
 
@@ -50,9 +51,11 @@ public class GlobalExceptionMiddleware
 
         var statusCode = exception switch
         {
-            ArgumentException or InvalidOperationException => (int)HttpStatusCode.BadRequest,
+            BusinessRuleException or ArgumentException or InvalidOperationException => (int)HttpStatusCode.BadRequest,
             UnauthorizedAccessException => (int)HttpStatusCode.Unauthorized,
-            KeyNotFoundException => (int)HttpStatusCode.NotFound,
+            ForbiddenException => (int)HttpStatusCode.Forbidden,
+            NotFoundException or KeyNotFoundException => (int)HttpStatusCode.NotFound,
+            ConflictException => (int)HttpStatusCode.Conflict,
             _ => (int)HttpStatusCode.InternalServerError
         };
 

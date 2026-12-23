@@ -1,8 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import { LayoutDashboard, LogIn, QrCode, Ticket } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth } from '../../context/AuthContext';
+import {
+  canRoleAccessPath,
+  getDefaultRouteForRole,
+  useAuth,
+} from '../../context/AuthContext';
 import { RoleUtilisateur } from '../../types/cinema';
 
 interface LocationState {
@@ -23,17 +28,16 @@ export function LoginPage() {
 
   const redirectByRole = (role: RoleUtilisateur) => {
     const requestedPath = state?.from?.pathname;
-    if (requestedPath && requestedPath !== '/login') {
+    if (
+      requestedPath &&
+      requestedPath !== '/login' &&
+      requestedPath !== '/inscription' &&
+      canRoleAccessPath(role, requestedPath)
+    ) {
       navigate(requestedPath, { replace: true });
       return;
     }
-    if (role === RoleUtilisateur.Admin) {
-      navigate('/admin', { replace: true });
-    } else if (role === RoleUtilisateur.Caissier) {
-      navigate('/caissier/guichet', { replace: true });
-    } else {
-      navigate('/mes-billets', { replace: true });
-    }
+    navigate(getDefaultRouteForRole(role), { replace: true });
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -47,9 +51,13 @@ export function LoginPage() {
       const authenticatedUser = await login(email.trim(), motDePasse);
       toast.success(`Bienvenue, ${authenticatedUser.prenom} !`);
       redirectByRole(authenticatedUser.role);
-    } catch {
+    } catch (error) {
+      const apiMessage = isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message
+        : undefined;
       toast.error(
-        'Connexion impossible. Vérifiez vos identifiants ou choisissez un profil de test.',
+        apiMessage ||
+          'Connexion impossible. Vérifiez vos identifiants ou choisissez un profil de test.',
       );
     }
   };

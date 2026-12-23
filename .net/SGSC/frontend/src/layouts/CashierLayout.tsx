@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Film, LogOut, QrCode } from 'lucide-react';
+import { LogOut, QrCode } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -18,7 +18,7 @@ export function CashierLayout() {
       <header className="border-b border-zinc-800 bg-zinc-900/90 px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/caissier/guichet" className="flex items-center gap-2.5">
               <img width="88" src="/afm-films.svg" alt="AFM Films" />
               <div>
                 <span className="text-sm font-bold text-zinc-100">
@@ -44,13 +44,6 @@ export function CashierLayout() {
                 <QrCode className="h-3.5 w-3.5" />
                 Terminal Vente & Scan
               </NavLink>
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
-              >
-                <Film className="h-3.5 w-3.5" />
-                Portail Public
-              </Link>
             </nav>
           </div>
 

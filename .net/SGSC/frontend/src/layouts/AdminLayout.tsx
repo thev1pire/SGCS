@@ -26,7 +26,7 @@ export function AdminLayout() {
     <div className="flex min-h-screen bg-zinc-950 text-zinc-100">
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-zinc-800/90 bg-zinc-900/50 p-4 lg:flex">
         <div>
-          <Link to="/" className="flex items-center gap-3 px-2 py-2">
+          <Link to="/admin" className="flex items-center gap-3 px-2 py-2">
             <img width="88" src="/afm-films.svg" alt="AFM Films" />
             <div>
               <p className="text-sm font-bold text-zinc-100">Portail admin</p>
@@ -69,13 +69,6 @@ export function AdminLayout() {
         </div>
 
         <div className="space-y-2 border-t border-zinc-800 pt-4">
-          <Link
-            to="/caissier/guichet"
-            className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-300"
-          >
-            <Ticket className="h-3.5 w-3.5 text-amber-400" />
-            Ouvrir Guichet POS
-          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -98,12 +91,6 @@ export function AdminLayout() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
-            >
-              Voir le site public
-            </Link>
             {user && (
               <span className="hidden rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-300 sm:inline">
                 {user.prenom} {user.nom} (Admin)

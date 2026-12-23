@@ -12,7 +12,7 @@ export function Navbar() {
   const [searching, setSearching] = useState(false);
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
-  const { user, isClient, isAdmin, isCaissier, logout } = useAuth();
+  const { user, isClient, logout } = useAuth();
   const overlay = ['/', '/films', '/seances'].includes(pathname) || /^\/(films|reservation)\//.test(pathname);
   const active = pathname.startsWith('/reservation/') ? '/films'
     : pathname === '/' ? pathname + hash : '/' + pathname.split('/')[1];
@@ -33,9 +33,12 @@ export function Navbar() {
           <details className="account">
             <summary className="action">{user.prenom}</summary>
             <div className="pop-menu">
-              {(isClient || isAdmin) && <><Link to="/mes-billets">Mes billets</Link><Link to="/profil">Mon profil</Link></>}
-              {(isCaissier || isAdmin) && <Link to="/caissier/guichet">Guichet</Link>}
-              {isAdmin && <Link to="/admin">Administration</Link>}
+              {isClient && (
+                <>
+                  <Link to="/mes-billets">Mes billets</Link>
+                  <Link to="/profil">Mon profil</Link>
+                </>
+              )}
               <button onClick={() => { logout(); navigate('/'); }}><LogOut size={15} />Déconnexion</button>
             </div>
           </details>

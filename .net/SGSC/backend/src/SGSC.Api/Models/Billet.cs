@@ -27,4 +27,13 @@ public class Billet : BaseEntity
     public int SeanceId { get; set; }
 
     public Seance? Seance { get; set; }
+
+    public void ValiderEntree(DateTime? nowUtc = null)
+    {
+        if (EstUtilise)
+            throw new InvalidOperationException($"Le billet '{CodeQR}' a déjà été utilisé.");
+
+        EstUtilise = true;
+        DateValidation = nowUtc ?? DateTime.UtcNow;
+    }
 }

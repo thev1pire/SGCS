@@ -8,9 +8,17 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '../api/axiosClient';
+import {
+  AUTH_REFRESH_TOKEN_KEY,
+  AUTH_TOKEN_KEY,
+  AUTH_USER_KEY,
+} from '../api/axiosClient';
 import { authApi } from '../api/authApi';
-import { RoleUtilisateur, type Utilisateur } from '../types/cinema';
+import {
+  RoleUtilisateur,
+  type RegisterPayload,
+  type Utilisateur,
+} from '../types/cinema';
 
 interface AuthContextValue {
   user: Utilisateur | null;
@@ -22,8 +30,25 @@ interface AuthContextValue {
   isAdmin: boolean;
   hasRole: (roles: RoleUtilisateur[]) => boolean;
   login: (email: string, motDePasse: string) => Promise<Utilisateur>;
+  register: (payload: RegisterPayload) => Promise<Utilisateur>;
   loginDemo: (role: RoleUtilisateur) => Utilisateur;
   logout: () => void;
+}
+
+export function getDefaultRouteForRole(role: RoleUtilisateur): string {
+  if (role === RoleUtilisateur.Admin) return '/admin';
+  if (role === RoleUtilisateur.Caissier) return '/caissier/guichet';
+  return '/';
+}
+
+export function canRoleAccessPath(role: RoleUtilisateur, pathname: string): boolean {
+  if (role === RoleUtilisateur.Admin) {
+    return pathname.startsWith('/admin');
+  }
+  if (role === RoleUtilisateur.Caissier) {
+    return pathname.startsWith('/caissier');
+  }
+  return !pathname.startsWith('/admin') && !pathname.startsWith('/caissier');
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -86,28 +111,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Utilisateur | null>(() => readStoredUser());
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const logout = useCallback(() => {
+  const clearSession = useCallback(() => {
     localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
     localStorage.removeItem(AUTH_USER_KEY);
     setToken(null);
     setUser(null);
   }, []);
 
+  const logout = useCallback(() => {
+    const currentToken = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (currentToken && !currentToken.startsWith('demo-jwt-')) {
+      void authApi.logout().catch(() => {});
+    }
+    clearSession();
+  }, [clearSession]);
+
   useEffect(() => {
     const handleUnauthorized = () => {
-      logout();
+      clearSession();
     };
     window.addEventListener('sgsc:unauthorized', handleUnauthorized);
     return () => {
       window.removeEventListener('sgsc:unauthorized', handleUnauthorized);
     };
-  }, [logout]);
+  }, [clearSession]);
 
   const login = useCallback(async (email: string, motDePasse: string) => {
     setIsLoading(true);
     try {
       const data = await authApi.login({ email, motDePasse });
       localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+      if (data.refreshToken) {
+        localStorage.setItem(AUTH_REFRESH_TOKEN_KEY, data.refreshToken);
+      } else {
+        localStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
+      }
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.utilisateur));
+      setToken(data.token);
+      setUser(data.utilisateur);
+      return data.utilisateur;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const register = useCallback(async (payload: RegisterPayload) => {
+    setIsLoading(true);
+    try {
+      const data = await authApi.register(payload);
+      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+      if (data.refreshToken) {
+        localStorage.setItem(AUTH_REFRESH_TOKEN_KEY, data.refreshToken);
+      } else {
+        localStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
+      }
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.utilisateur));
       setToken(data.token);
       setUser(data.utilisateur);
@@ -121,6 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const demoUser = DEMO_USERS[role];
     const demoToken = `demo-jwt-${role.toLowerCase()}-${Date.now()}`;
     localStorage.setItem(AUTH_TOKEN_KEY, demoToken);
+    localStorage.removeItem(AUTH_REFRESH_TOKEN_KEY);
     localStorage.setItem(AUTH_USER_KEY, JSON.stringify(demoUser));
     setToken(demoToken);
     setUser(demoUser);
@@ -146,10 +205,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAdmin: user?.role === RoleUtilisateur.Admin,
       hasRole,
       login,
+      register,
       loginDemo,
       logout,
     }),
-    [user, token, isLoading, hasRole, login, loginDemo, logout],
+    [user, token, isLoading, hasRole, login, register, loginDemo, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
