@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
 import { PublicLayout } from '../layouts/PublicLayout';
 import { CashierLayout } from '../layouts/CashierLayout';
@@ -8,15 +8,27 @@ import { LoginPage } from '../pages/public/LoginPage';
 import { MyTicketsPage } from '../pages/client/MyTicketsPage';
 import { PosBookingPage } from '../pages/cashier/PosBookingPage';
 import { DashboardPage } from '../pages/admin/DashboardPage';
+import { ManagementPage } from '../pages/admin/ManagementPage';
+import { FilmDetailPage } from '../pages/public/FilmDetailPage';
+import { ReservationPage } from '../pages/client/ReservationPage';
+import { ProfilePage } from '../pages/client/ProfilePage';
+import { RegisterPage } from '../pages/public/RegisterPage';
+import { Catalogue } from '../components/movies/Catalogue';
 import { RoleUtilisateur } from '../types/cinema';
 
 export function AppRoutes() {
+  const { search, pathname } = useLocation();
   return (
     <Routes>
-      {/* Portail Public & Espace Client */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/films" element={<Catalogue key={search} mode="films" />} />
+        <Route path="/seances" element={<Catalogue mode="schedule" />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/inscription" element={<RegisterPage />} />
+        <Route path="/films/:filmId" element={<FilmDetailPage />} />
+        <Route path="/reservation/:seanceId" element={<ReservationPage />} />
+        <Route path="/profil" element={<ProtectedRoute allowedRoles={[RoleUtilisateur.Client, RoleUtilisateur.Admin]}><ProfilePage /></ProtectedRoute>} />
         <Route
           path="/mes-billets"
           element={
@@ -29,7 +41,6 @@ export function AppRoutes() {
         />
       </Route>
 
-      {/* Espace Caissier — Guichet POS & Scan QR */}
       <Route
         path="/caissier"
         element={
@@ -44,7 +55,6 @@ export function AppRoutes() {
         <Route path="guichet" element={<PosBookingPage />} />
       </Route>
 
-      {/* Back-Office Administrateur */}
       <Route
         path="/admin"
         element={
@@ -54,9 +64,9 @@ export function AppRoutes() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path=":module" element={<ManagementPage key={pathname} />} />
       </Route>
 
-      {/* Redirection par défaut */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

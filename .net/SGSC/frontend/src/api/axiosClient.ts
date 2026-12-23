@@ -1,5 +1,4 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiHealthResponse } from '../types/cinema';
 
 export const AUTH_TOKEN_KEY = 'sgsc_access_token';
 export const AUTH_USER_KEY = 'sgsc_auth_user';
@@ -14,7 +13,6 @@ const axiosClient = axios.create({
   timeout: 10000,
 });
 
-// Intercepteur requête : injection automatique du jeton JWT Bearer
 axiosClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
@@ -26,7 +24,6 @@ axiosClient.interceptors.request.use(
   (error: AxiosError) => Promise.reject(error),
 );
 
-// Intercepteur réponse : gestion centralisée des sessions expirées (HTTP 401)
 axiosClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
@@ -38,13 +35,5 @@ axiosClient.interceptors.response.use(
     return Promise.reject(error);
   },
 );
-
-/**
- * Vérifie l'état de santé de l'API ASP.NET Core (GET /api/health)
- */
-export async function checkApiHealth(): Promise<ApiHealthResponse> {
-  const response = await axiosClient.get<ApiHealthResponse>('/health');
-  return response.data;
-}
 
 export default axiosClient;

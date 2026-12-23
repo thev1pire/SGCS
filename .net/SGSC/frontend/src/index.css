@@ -1,13 +1,105 @@
 @import "tailwindcss";
+@import "@fontsource/lato/latin-400.css";
+@import "@fontsource/lato/latin-700.css";
+@import "@fontsource/work-sans/latin-300.css";
+@import "@fontsource/work-sans/latin-400.css";
+@import "@fontsource/work-sans/latin-700.css";
+@import "@fontsource/anton/latin-400.css";
+@import "./styles/programme.css";
+@import "./styles/booking.css";
 
-/* Thème Dark Mode Cinéma — SGSC */
-html {
-  color-scheme: dark;
-  scroll-behavior: smooth;
+@theme {
+  --color-amber-300: #ff7068;
+  --color-amber-400: #ff4b40;
+  --color-amber-500: #ff2c22;
+  --color-zinc-950: #0c0d0f;
+  --color-zinc-900: #161719;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
 }
 
-body {
-  background-color: #09090b;
-  color: #f4f4f5;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+:root {
+  color-scheme: dark;
+  --red: #ff3025;
+  --line: #303034;
+  --muted: #a1a1a6;
+  --display: Anton, Impact, sans-serif;
+  background: #0c0d0f;
+  color: white;
+  font: 16px/1.45 Lato, sans-serif;
+}
+button, summary, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button, a { transition: color .2s, background-color .2s, opacity .2s; }
+:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+::selection { background: #d92a20; color: white; }
+.wrap { width: min(84%, 1390px); margin-inline: auto; }
+.action, .sg-button, .sg-button-muted {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+  color: white; background: var(--red); padding: .8em 2em; border-radius: 4px;
+  font-size: 14px; font-weight: 700; line-height: 1.25;
+}
+.sg-button-muted { background: transparent; color: #ff544b; border: 1px solid var(--red); }
+.action:hover, .sg-button:hover, .sg-button-muted:hover { background: #de211a; color: white; }
+button:disabled:is(.action,.sg-button) { opacity: .5; }
+@layer components {
+  .sg-panel { @apply rounded-md border border-zinc-800 bg-zinc-900/75 p-5; }
+  .sg-input { @apply w-full min-w-0 rounded-sm border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400; }
+  .sg-label { @apply mb-1.5 block text-xs font-semibold text-zinc-300; }
+  .sg-kicker { @apply text-xs font-bold uppercase tracking-[0.18em] text-amber-400; }
+  .sg-heading { font: 400 clamp(30px, 3.6vw, 52px)/1.2 var(--display); text-transform: uppercase; }
+}
+
+.masthead { position: relative; z-index: 5; background: #050506; }
+.masthead.overlay { position: absolute; inset: 0 0 auto; background: transparent; }
+.mast-inner, .site-links, .footer-row, .footer-row nav, .socials {
+  display: flex; align-items: center; gap: clamp(22px, 4vw, 70px);
+}
+.mast-inner { position: relative; padding-block: clamp(21px, 3vw, 48px); font-size: clamp(13px, 1.13vw, 18px); font-weight: 700; }
+.wordmark { width: clamp(84px, 7vw, 112px); }
+.mast-inner > a:first-child { margin-right: auto; }
+.mast-inner .action { font-size: inherit; padding: .48em 1.5em; }
+.site-links a { text-shadow: 0 1px 6px #000c; position: relative; }
+.site-links a:hover, .footer-row a:hover, .pop-menu :is(button,a):hover { color: #ff584e; }
+.site-links [aria-current]::before, .section-title > :first-child::before, .days [aria-pressed=true]::before {
+  content: ''; position: absolute; top: -.7em; left: 50%; width: 6px; height: 6px;
+  transform: translateX(-50%); border-radius: 50%; background: var(--red);
+}
+.menu-toggle, .account summary::-webkit-details-marker { display: none; }
+.account { position: relative; }
+.account summary { list-style: none; }
+.pop-menu { position: absolute; right: 0; top: calc(100% + 8px); padding: 16px; display: grid; gap: 14px; background: #111215; border: 1px solid var(--line); font-size: 14px; z-index: 2; }
+.pop-menu button { display: flex; align-items: center; gap: 10px; }
+.search-pop { grid-template-columns: 1fr auto; width: min(400px,100%); top: 80%; }
+.site-footer { background: #030304; padding: 5vw 0 2.6vw; font-size: 14px; font-weight: 700; }
+.footer-row { justify-content: space-between; align-items: flex-start; }
+.footer-row nav { gap: 2.5vw; }
+.footer-row.fine { margin-top: 5vw; color: var(--muted); font-size: 13px; font-weight: 400; }
+.socials { gap: 12px; }
+.socials > * { display: grid; place-items: center; width: clamp(25px, 2.25vw, 38px); aspect-ratio: 1; border-radius: 50%; color: #070709; background: white; }
+.socials svg { width: 60%; height: 60%; fill: currentColor; }
+.socials button svg { fill: none; }
+.socials > *:hover { background: var(--red); color: white; }
+.login-scene {
+  padding: clamp(48px,7vw,115px) 0;
+  background: linear-gradient(90deg,#060709 9%,#090a0cd6 38%,#07080a26), url('/cinema/venom-8.webp') center/cover;
+}
+
+@media (max-width: 760px) {
+  .login-scene .wrap > section { margin: auto; }
+  .login-scene { background-position: 65% center; background-color: #070709a6; background-blend-mode: multiply; }
+  .wrap { width: 90%; }
+  .mast-inner { gap: 16px; }
+  .mast-inner .action { padding: .65em 1em; }
+  .wordmark { width: 72px; }
+  .menu-toggle { display: block; }
+  .site-links { display: none; }
+  .site-links.expanded { display: grid; background: #090a0cfa; width: 100%; position: absolute; top: 95%; left: 0; padding: 24px; text-align: center; font-size: 16px; }
+  .site-footer { padding: 42px 0 24px; }
+  .footer-row { flex-direction: column; align-items: center; gap: 22px; }
+  .footer-row nav { flex-wrap: wrap; justify-content: center; gap: 18px; }
+  .footer-row.fine { margin-top: 35px; gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

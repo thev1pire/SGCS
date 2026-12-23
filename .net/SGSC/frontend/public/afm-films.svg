@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">AFM Films</title>
+  <g fill="#fff">
+    <path d="M23 15 48 25v23L23 60Z"/>
+    <path d="M53 14 69 29v18L53 61Z"/>
+    <path d="m73 15 7 10v23l-7 10Z"/>
+    <text x="22" y="75" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" letter-spacing="-.65" textLength="59" lengthAdjust="spacingAndGlyphs">AFM Films</text>
+  </g>
+</svg>

@@ -28,12 +28,12 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const DEMO_USERS: Record<RoleUtilisateur, Utilisateur> = {
+export const DEMO_USERS: Record<RoleUtilisateur, Utilisateur> = {
   Client: {
     id: 101,
-    nom: 'El Amrani',
-    prenom: 'Yassine',
-    email: 'client@sgsc.ma',
+    nom: 'YACOUBI',
+    prenom: 'Yasser',
+    email: 'client@example.com',
     telephone: '+212 6 12 34 56 78',
     role: RoleUtilisateur.Client,
     estActif: true,
@@ -41,9 +41,9 @@ const DEMO_USERS: Record<RoleUtilisateur, Utilisateur> = {
   },
   Caissier: {
     id: 201,
-    nom: 'Bennani',
-    prenom: 'Salma',
-    email: 'guichet@sgsc.ma',
+    nom: 'HANI',
+    prenom: 'Issam',
+    email: 'guichet@example.com',
     telephone: '+212 6 98 76 54 32',
     role: RoleUtilisateur.Caissier,
     estActif: true,
@@ -51,9 +51,9 @@ const DEMO_USERS: Record<RoleUtilisateur, Utilisateur> = {
   },
   Admin: {
     id: 1,
-    nom: 'Mansouri',
-    prenom: 'Karim',
-    email: 'admin@sgsc.ma',
+    nom: 'AGAZZOUM',
+    prenom: 'Ahmed Amine',
+    email: 'admin@example.com',
     telephone: '+212 6 00 11 22 33',
     role: RoleUtilisateur.Admin,
     estActif: true,
@@ -65,7 +65,14 @@ function readStoredUser(): Utilisateur | null {
   try {
     const raw = localStorage.getItem(AUTH_USER_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as Utilisateur;
+    const saved = JSON.parse(raw) as Utilisateur;
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token?.startsWith('demo-jwt-') && saved.role in DEMO_USERS) {
+      const current = DEMO_USERS[saved.role];
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(current));
+      return current;
+    }
+    return saved;
   } catch {
     localStorage.removeItem(AUTH_USER_KEY);
     return null;

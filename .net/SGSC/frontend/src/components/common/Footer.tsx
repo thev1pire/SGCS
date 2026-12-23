@@ -1,85 +1,38 @@
 import { Link } from 'react-router-dom';
-import { Film, MapPin, QrCode, Shield } from 'lucide-react';
+import { Facebook, Twitter, Link2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+export function ShareLinks() {
+  const url = encodeURIComponent(window.location.href);
+  return <div className="socials">
+    <a href={`https://www.facebook.com/sharer/sharer.php?u=${url}`} target="_blank" rel="noreferrer" aria-label="Partager sur Facebook"><Facebook /></a>
+    <a href={`https://twitter.com/intent/tweet?url=${url}`} target="_blank" rel="noreferrer" aria-label="Partager sur X"><Twitter /></a>
+    <button aria-label="Copier le lien" onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success('Lien copié');
+      } catch {
+        toast.error('Copie indisponible');
+      }
+    }}><Link2 /></button>
+  </div>;
+}
 
 export function Footer() {
-  return (
-    <footer className="border-t border-zinc-800/80 bg-zinc-950 text-zinc-400">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {/* Identité */}
-          <div>
-            <div className="flex items-center gap-2.5 text-zinc-100">
-              <Film className="h-5 w-5 text-amber-400" />
-              <span className="text-base font-bold">
-                SGSC — Gestion Salle de Cinéma
-              </span>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-              Plateforme web de réservation interactive sur plan de salle en temps
-              réel, billetterie électronique à QR Code unique et gestion
-              d’exploitation cinématographique (React + ASP.NET Core).
-            </p>
-          </div>
-
-          {/* Espaces */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-              Portails Applicatifs
-            </h3>
-            <ul className="mt-3 space-y-2 text-xs">
-              <li>
-                <Link to="/" className="transition hover:text-amber-400">
-                  Catalogue Films & Programmation IMAX / 3D
-                </Link>
-              </li>
-              <li>
-                <Link to="/mes-billets" className="transition hover:text-amber-400">
-                  Espace Spectateur — Mes E-Billets QR
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/caissier/guichet"
-                  className="transition hover:text-amber-400"
-                >
-                  Espace Caissier — Guichet POS & Scan Entrée
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin" className="transition hover:text-amber-400">
-                  Back-Office Administrateur — KPIs & Séances
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Engagements & Règles */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-200">
-              Informations Pratiques
-            </h3>
-            <ul className="mt-3 space-y-2.5 text-xs">
-              <li className="flex items-center gap-2">
-                <QrCode className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>E-Billet PDF signé avec contrôle anti-fraude à l’entrée</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Shield className="h-4 w-4 shrink-0 text-emerald-400" />
-                <span>Annulation en ligne autorisée jusqu’à 2h avant la séance</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>Complexe Cinématographique SGSC — Salles Dolby Atmos & IMAX</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-zinc-900 pt-6 text-[11px] text-zinc-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} SGSC Cinéma. Tous droits réservés.</p>
-          <p>Architecture SPA React + TypeScript + Vite & API REST ASP.NET Core</p>
-        </div>
+  return <footer className="site-footer">
+    <div className="wrap">
+      <div className="footer-row">
+        <Link to="/"><img className="wordmark" src="/afm-films.svg" alt="AFM Films" /></Link>
+        <nav aria-label="Pied de page">
+          <Link to="/">Accueil</Link><Link to="/seances">Séances</Link><Link to="/films">Films</Link><Link to="/#actualites">Actualités</Link>
+        </nav>
+        <ShareLinks />
       </div>
-    </footer>
-  );
+      <div className="footer-row fine">
+        <span>AFM Films</span>
+        <nav><Link to="/mes-billets">Mes billets</Link><Link to="/caissier/guichet">Guichet</Link><Link to="/admin">Administration</Link></nav>
+        <span>© {new Date().getFullYear()} AFM Films</span>
+      </div>
+    </div>
+  </footer>;
 }

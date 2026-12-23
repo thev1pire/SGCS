@@ -1,6 +1,3 @@
-// ============================================================================
-// SGSC — Modèles & Enums TypeScript (alignés sur Section 6.3 & 7 du Cahier des Charges)
-// ============================================================================
 
 export const RoleUtilisateur = {
   Client: 'Client',
@@ -99,9 +96,6 @@ export const StatutPaiement = {
 } as const;
 export type StatutPaiement = (typeof StatutPaiement)[keyof typeof StatutPaiement];
 
-// ============================================================================
-// Entités Métier
-// ============================================================================
 
 export interface Utilisateur {
   id: number;
@@ -227,16 +221,6 @@ export interface Avis {
   utilisateurId: number;
   filmId: number;
   auteurNom?: string;
-}
-
-// ============================================================================
-// Réponses API & Authentification
-// ============================================================================
-
-export interface ApiHealthResponse {
-  status: string;
-  service: string;
-  timestamp: string;
 }
 
 export interface LoginPayload {

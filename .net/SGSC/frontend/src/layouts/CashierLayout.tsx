@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Film, LogOut, QrCode, Ticket } from 'lucide-react';
+import { Film, LogOut, QrCode } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
@@ -15,17 +15,14 @@ export function CashierLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
-      {/* Barre supérieure Guichet POS */}
       <header className="border-b border-zinc-800 bg-zinc-900/90 px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-zinc-950 font-bold">
-                <Ticket className="h-5 w-5" />
-              </div>
+              <img width="88" src="/afm-films.svg" alt="AFM Films" />
               <div>
                 <span className="text-sm font-bold text-zinc-100">
-                  SGSC <span className="text-amber-400">Guichet POS</span>
+                  AFM Films <span className="text-amber-400">Guichet POS</span>
                 </span>
                 <p className="text-[11px] text-zinc-400">
                   Vente sur place & Contrôle d’accès QR Code

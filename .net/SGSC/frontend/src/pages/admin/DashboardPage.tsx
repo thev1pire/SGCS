@@ -1,6 +1,7 @@
 import { Calendar, DollarSign, Ticket, TrendingUp } from 'lucide-react';
 import { StatsCard } from '../../components/admin/StatsCard';
 import { CanalReservation, StatutReservation } from '../../types/cinema';
+import { DEMO_USERS } from '../../context/AuthContext';
 
 const TOP_FILMS_METRICS = [
   { titre: 'Dune : L’Odyssée d’Arrakis', recettes: 48200, taux: 86 },
@@ -11,7 +12,7 @@ const TOP_FILMS_METRICS = [
 const RECENT_RESERVATIONS = [
   {
     reference: 'RES-2026-000142',
-    client: 'Yassine El Amrani',
+    client: `${DEMO_USERS.Client.prenom} ${DEMO_USERS.Client.nom}`,
     film: 'Dune : L’Odyssée d’Arrakis',
     canal: CanalReservation.EnLigne,
     montant: '190 MAD',
@@ -19,7 +20,7 @@ const RECENT_RESERVATIONS = [
   },
   {
     reference: 'RES-2026-000143',
-    client: 'Vente Guichet #201',
+    client: `${DEMO_USERS.Caissier.prenom} ${DEMO_USERS.Caissier.nom} · Guichet`,
     film: 'Les Ombres de Casablanca',
     canal: CanalReservation.Guichet,
     montant: '140 MAD',
@@ -27,7 +28,7 @@ const RECENT_RESERVATIONS = [
   },
   {
     reference: 'RES-2026-000144',
-    client: 'Nadia Chraibi',
+    client: `${DEMO_USERS.Client.prenom} ${DEMO_USERS.Client.nom}`,
     film: 'Dune : L’Odyssée d’Arrakis',
     canal: CanalReservation.EnLigne,
     montant: '95 MAD',
@@ -40,15 +41,13 @@ export function DashboardPage() {
     <div className="space-y-8">
       <div>
         <h2 className="text-2xl font-bold text-zinc-100">
-          Tableau de Bord Analytique
+          Tableau de bord
         </h2>
         <p className="mt-1 text-xs text-zinc-400">
-          Indicateurs clés de performance (EF-24 à EF-26) : chiffre d’affaires,
-          occupation des salles et réservations en temps réel.
+          Chiffre d’affaires, occupation des salles et réservations.
         </p>
       </div>
 
-      {/* 4 Cartes KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard
           title="Recettes du Jour"
@@ -79,7 +78,6 @@ export function DashboardPage() {
         />
       </div>
 
-      {/* Top Films & Répartition des Canaux */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-6 lg:col-span-2">
           <h3 className="text-sm font-bold text-zinc-100">
@@ -144,7 +142,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Dernières Réservations */}
       <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/70 p-6">
         <h3 className="text-sm font-bold text-zinc-100">
           Dernières Transactions & Réservations

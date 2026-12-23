@@ -1,0 +1,123 @@
+.booking-head { height: min(28.9vw, 495px); }
+.booking-head::before { background: #090b12ae; }
+.booking-head .backdrop { object-position: 50% 37%; }
+.booking-head h1 { bottom: 12%; left: 33.1%; font-size: min(4.3vw, 68px); }
+.checkout, .wallet section { display: grid; grid-template-columns: 28.8% minmax(0,1fr); gap: 4.3%; }
+.checkout { padding-bottom: 9vw; }
+.checkout aside { position: relative; margin-top: max(-18.5vw, -315px); }
+.booking-poster { width: 100%; aspect-ratio: .68; object-fit: cover; box-shadow: 0 4px 12px #000c; border-radius: 4px; }
+.checkout-main { padding-top: 3vw; }
+.steps { display: flex; justify-content: space-between; border-bottom: 1px solid #3c3c3f; margin-bottom: 3.25vw; }
+.steps li { width: 30%; text-align: center; color: #a1a1a1; font: 400 clamp(11px,1vw,17px) 'Work Sans',sans-serif; text-transform: uppercase; padding-bottom: .7em; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.steps li[aria-current] { color: white; border-color: var(--red); }
+.steps span { display: inline-grid; place-items: center; width: 1.6em; aspect-ratio: 1; margin-right: .7em; background: #282829; color: #bbb; border-radius: 3px; vertical-align: middle; }
+.steps span:has(svg) { background: var(--red); color: white; }
+.seat-stage { display: grid; grid-template-columns: 85% 15%; }
+.auditorium { width: 75%; margin: auto; }
+.screen { background: #676769; clip-path: polygon(0 0,100% 0,87% 100%,13% 100%); aspect-ratio: 7.3; }
+.seats { padding-top: 12%; position: relative; }
+.seats::before { content: ''; position: absolute; inset: 1% -6% auto; height: 23%; clip-path: polygon(17% 0,83% 0,100% 100%,0 100%); background: linear-gradient(#ffffff1a,transparent); pointer-events: none; }
+.seat-row { display: flex; gap: 1.2%; justify-content: center; margin-bottom: 1%; }
+.seat-row:nth-child(8), .seat-row:last-child { margin-top: 3.4%; }
+.seat, .seat-row i { width: 4%; aspect-ratio: 1; border-radius: 2px; }
+.seat { position: relative; background: #646467; color: white; display: grid; place-items: center; }
+.seat svg { width: 80%; height: auto; }
+.seat:disabled { background: #29292b; color: #c3b8aa; }
+.seat.VIP:enabled { border: 1px solid #d4b48b; }
+.seat.PMR { background: #46779d; }
+.seat:enabled:hover { background: #ccc; }
+.seat:focus-visible { z-index: 1; }
+.seat[aria-pressed=true]:enabled { background: #ff2117; border-color: var(--red); }
+.seat-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; margin: 2.3vw auto 0; font-size: 12px; color: var(--muted); }
+.seat-key span { display: flex; align-items: center; gap: 5px; }
+.seat-key span:nth-child(-n+4)::before { content: ''; width: 10px; height: 10px; background: #646467; border-radius: 2px; }
+.seat-key span:nth-child(2)::before { background: #29292b; }
+.seat-key span:nth-child(3)::before { background: var(--red); }
+.seat-key span:nth-child(4)::before { border: 1px solid #d4b48b; }
+.session-info { font: 400 clamp(12px,1.1vw,19px) 'Work Sans',sans-serif; }
+.session-info dt { color: var(--muted); margin-bottom: .5em; }
+.session-info dd { font-size: 1.12em; margin-bottom: 3em; }
+.session-info div:first-child dd { border: 1px solid var(--line); text-align: center; padding: .5em; width: fit-content; margin-bottom: 1.6em; text-transform: uppercase; }
+.session-info b { display: block; font: 400 2.6em/1 Lato,sans-serif; }
+.session-info small { display: block; color: var(--muted); }
+.selection, .ticket-actions { display: grid; gap: 1vw; margin-top: 3vw; color: var(--muted); }
+.chosen { display: flex; align-items: center; gap: 6%; padding: .7em 1em; border: 1px solid var(--line); border-radius: 3px; font-size: clamp(12px,1.1vw,17px); }
+.chosen select, .chosen strong { color: white; }
+.chosen option { background: #151517; }
+.chosen strong { font-size: 1.6em; font-weight: 400; }
+.chosen span:last-of-type { margin-left: auto; }
+.chosen button:hover, .ticket-actions button:not(.action):hover { color: var(--red); }
+.sum { display: flex; gap: 1em; justify-content: flex-end; align-items: center; margin-block: 1.6vw 4.5vw; color: var(--muted); }
+.sum strong { color: white; font: 400 clamp(20px,2.15vw,34px) 'Work Sans',sans-serif; }
+.checkout-buttons { display: flex; gap: 1vw; }
+.checkout-buttons > * { flex: 1; text-transform: uppercase; padding-inline: .6em; }
+.payment { max-width: 460px; margin-inline: auto; display: grid; gap: 18px; }
+.payment p { font-size: 14px; color: var(--muted); }
+.payment h2 { font-size: 22px; }
+.payment time { color: #ff5c50; font-variant-numeric: tabular-nums; }
+.test-card { display: grid; gap: 1.5em; padding: 2em; background: linear-gradient(115deg,#353538,#151517); border-radius: 8px; font-family: 'Work Sans',sans-serif; }
+.test-card b { font: 24px var(--display); }
+.test-card span { font-size: 12px; letter-spacing: .12em; }
+.ticket-actions { justify-items: start; align-content: start; gap: 20px; }
+.ticket-email { width: 100%; color: white; font: 400 14px 'Work Sans',sans-serif; text-transform: uppercase; }
+.ticket-email input { margin: 24px 0 12px; text-transform: none; }
+.ticket-actions h2, .ticket-actions a { color: white; }
+.ticket-actions button:disabled { opacity: .5; }
+.ticket-list { display: grid; gap: 12px; align-content: start; }
+.admission { display: grid; grid-template-columns: 26% 1fr; background: white; border-radius: 4px; overflow: hidden; }
+.stub { color: black; display: grid; place-items: center; align-content: center; padding: 6px; }
+.stub svg { max-width: 90%; }
+.stub small { font-size: clamp(9px,.8vw,13px); overflow-wrap: anywhere; }
+.ticket-image { background-size: cover; background-position: center; padding: 1em 1.4em; display: grid; gap: .8em; text-transform: uppercase; font: 400 clamp(11px,1vw,16px) 'Work Sans',sans-serif; }
+.ticket-image h3 { font-size: 1.7em; font-weight: 700; }
+.ticket-image dl { display: flex; gap: 3vw; }
+.ticket-image dd { font-size: 1.45em; }
+.wallet { padding-block: 5vw 8vw; }
+.wallet section { margin-top: 40px; }
+.wallet .ticket-actions { margin: 0; }
+@media (max-width: 1000px) {
+  .auditorium { width: 90%; }
+  .chosen { gap: 6px; padding: .5em; flex-wrap: wrap; }
+  .seat { width: 4.6%; }
+}
+@media (max-width: 760px) {
+  .booking-head { height: 232px; }
+  .booking-head h1 { font-size: clamp(28px,6vw,42px); bottom: 15%; left: 29%; }
+  .checkout, .wallet section { display: flex; flex-direction: column; gap: 24px; }
+  .checkout aside { order: 2; margin: 0; position: static; }
+  .checkout { position: relative; padding-bottom: 52px; }
+  .booking-poster { position: absolute; top: -122px; left: 0; width: min(24vw,100px); }
+  .checkout-main { padding-top: 48px; }
+  .steps { margin-bottom: 22px; }
+  .steps li { width: auto; flex: 1; padding-inline: 2px; font-size: 10px; }
+  .steps span { display: grid; margin: 0 auto 7px; }
+  .seat-stage { display: flex; flex-direction: column-reverse; }
+  .session-info { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+  .session-info dd, .session-info div:first-child dd { margin: 0; padding: 0; border: 0; font-size: 12px; }
+  .session-info b, .session-info small { display: inline; font-size: inherit; margin-right: 4px; }
+  .session-info small { margin-left: 4px; }
+  .auditorium { width: 100%; max-width: 470px; }
+  .seats::before { inset-inline: -4%; }
+  .seat-row { margin-bottom: 1.6%; }
+  .seat { width: 4.75%; }
+  .seat-key { margin-top: 22px; }
+  .selection, .ticket-actions { margin-top: 0; gap: 10px; }
+  .chosen { padding: 10px; font-size: 14px; gap: 18px; }
+  .sum { margin: 16px 0 26px; }
+  .checkout-buttons { gap: 12px; }
+  .wallet { padding-block: 48px; }
+  .admission { grid-template-columns: 29% 1fr; }
+  .ticket-image { padding: .7em; font-size: 10px; }
+  .ticket-image h3 { font-size: 1.4em; }
+  .ticket-image dd { font-size: 1.2em; }
+  .stub small { font-size: 8px; }
+  .stub svg { height: auto; }
+}
+@media print {
+  .wallet:has(.print-current) section:not(.print-current) { display: none; }
+  header, .pos > div:first-child, .counter > :nth-child(-n+2), .counter button { display: none !important; }
+  .counter { display: block; }
+  .masthead, .site-footer, .booking-head, .checkout aside, .steps, .wallet > :not(section), .ticket-actions { display: none !important; }
+  .checkout, .wallet section { display: block; }
+  .admission { break-inside: avoid; border: 1px solid #999; print-color-adjust: exact; }
+}
